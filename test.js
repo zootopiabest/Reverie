@@ -104,3 +104,16 @@ test('OpenRouter streaming wire format, usage and errors',async t=>{
  assert.equal(out,'hello');assert.deepEqual(meta,{tier:'flex',tokens:11,cost:.02})
  await assert.rejects(completion(url,'',{},()=>{}),/401/)
 })
+test('browser preset form saves separate settings and has no frame ID collisions',()=>{
+ const vm=require('node:vm'),fs=require('node:fs')
+ const ctx=vm.createContext({s:{settings:{}},defaultSettings:{},fields:{}})
+ vm.runInContext("const $=id=>fields[id];"+fs.readFileSync('public/explorer.js','utf8'),ctx)
+ for(const model of ['alpha','beta']){
+  for(const [k,v] of Object.entries({model,topP:'0.94',max:'400',temp:'',repeat:'',limit:'8000',think:'Default',aux:'',ban:'',instructions:'Write'}))ctx.fields[k]={value:v}
+  ctx.fields.flex={checked:model==='alpha'};ctx.fields.track={checked:false}
+  vm.runInContext('setPreset()',ctx)
+ }
+ assert.deepEqual(Array.from(ctx.s.settings.presets,x=>x.flex),[false,true]);assert.equal(ctx.s.settings.top,.94)
+ const frame=fs.readFileSync('public/index.html','utf8')
+ for(let id of Object.keys(ctx.fields))assert(!frame.includes('id="'+id+'"'))
+})

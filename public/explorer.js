@@ -68,7 +68,7 @@ function preset(x){
  (x?.name?'<div class="box"><b>'+esc(x.name)+'</b><small>'+esc(x.context_length||'Unknown')+' context · '+modelPrice(x.pricing?.prompt)+' input / '+modelPrice(x.pricing?.completion)+' output per million</small><details><summary>Model details</summary><p>'+esc(x.description)+'</p><small>'+esc(x.supported_parameters?.join(', '))+'</small></details></div>':'')+
  inp('OpenRouter model ID','model',model)+checkBox('flex','Request Flex processing',p.flex)+
  '<small>Requests service_tier = flex. Availability and price depend on the endpoint. No automatic retry at standard rates.</small>'+
- '<div class="row">'+inp('Temperature','temp',p.temp,'number')+inp('Top P','top',p.top,'number')+'</div>'+
+ '<div class="row">'+inp('Temperature','temp',p.temp,'number')+inp('Top P','topP',p.top,'number')+'</div>'+
  '<div class="row">'+inp('Max reply tokens','max',p.max,'number')+inp('Repetition penalty','repeat',p.repeat,'number')+'</div>'+
  '<label>Reasoning effort'+select('think',['Default','none','minimal','low','medium','high','xhigh'],p.think)+'</label>'+
  '<small>Blank values use provider defaults. Supported parameters vary by model.</small>'+
@@ -91,7 +91,7 @@ function setPreset(){
  let model=read('model')
  if(!model||/\s/.test(model))throw Error('Enter an exact OpenRouter model ID')
  let prefs=getPrefs(),old=prefs.find(x=>x.model===model)
- const next={provider:'OpenRouter',model,star:!!old?.star,temp:num('temp',0,2),top:num('top',0,1),repeat:num('repeat',0,2),limit:num('limit',256,5000000,true),max:num('max',1,1000000,true),think:read('think'),flex:$('flex').checked,track:$('track').checked,aux:read('aux'),instructions:read('instructions'),ban:read('ban')}
+ const next={provider:'OpenRouter',model,star:!!old?.star,temp:num('temp',0,2),top:num('topP',0,1),repeat:num('repeat',0,2),limit:num('limit',256,5000000,true),max:num('max',1,1000000,true),think:read('think'),flex:$('flex').checked,track:$('track').checked,aux:read('aux'),instructions:read('instructions'),ban:read('ban')}
  s.settings={...next,presets:[next,...prefs.filter(x=>x.model!==model)]}
 }
 function gallery(){
