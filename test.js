@@ -109,11 +109,29 @@ test('browser preset form saves separate settings and has no frame ID collisions
  const ctx=vm.createContext({s:{settings:{}},defaultSettings:{},fields:{}})
  vm.runInContext("const $=id=>fields[id];"+fs.readFileSync('public/explorer.js','utf8'),ctx)
  for(const model of ['alpha','beta']){
-  for(const [k,v] of Object.entries({model,topP:'0.94',max:'400',temp:'',repeat:'',limit:'8000',think:'Default',aux:'',ban:'',instructions:'Write'}))ctx.fields[k]={value:v}
+  for(const [k,v] of Object.entries({model,topK:'',topP:'0.94',max:'400',temp:'',repeat:'',limit:'8000',think:'Default',aux:'',ban:'',instructions:'Write'}))ctx.fields[k]={value:v}
   ctx.fields.flex={checked:model==='alpha'};ctx.fields.track={checked:false}
   vm.runInContext('setPreset()',ctx)
  }
  assert.deepEqual(Array.from(ctx.s.settings.presets,x=>x.flex),[false,true]);assert.equal(ctx.s.settings.top,.94)
  const frame=fs.readFileSync('public/index.html','utf8')
  for(let id of Object.keys(ctx.fields))assert(!frame.includes('id="'+id+'"'))
+})
+test('unsupported knobs are omitted from OpenRouter requests',()=>{
+ const settings={provider:'OpenRouter',model:'deepseek/deepseek-v4-pro',think:'high',top:.8,k:50,temp:1,repeat:1.1,supported:['top_p','temperature','reasoning','top_k']}
+ const req=requestBody(settings,[],settings.model)
+ for(const key of ['top_p','top_k','temperature','repetition_penalty'])assert.equal(req[key],undefined)
+ assert.equal(requestBody({...settings,think:'none'},[],settings.model).top_p,.8)
+ const other=requestBody({...settings,model:'test',supported:['top_k']},[],'test')
+ assert.equal(other.top_k,50);assert.equal(other.reasoning,undefined)
+})
+test('device key survives a structured clone, rejects wrong passphrase and tampering',async()=>{
+ const vm=require('node:vm'),fs=require('node:fs')
+ const ctx=vm.createContext({crypto:globalThis.crypto,TextEncoder,TextDecoder})
+ const vault=vm.runInContext(fs.readFileSync('public/explorer.js','utf8')+'\nvault',ctx)
+ let sealed=structuredClone(await vault('example passphrase','dummy-key'))
+ assert.equal(await vault('example passphrase',null,sealed),'dummy-key')
+ await assert.rejects(vault('another passphrase',null,sealed))
+ new Uint8Array(sealed.data)[0]^=1
+ await assert.rejects(vault('example passphrase',null,sealed))
 })

@@ -7,6 +7,8 @@ dialog{width:min(100%,620px);max-width:none;max-height:94dvh;margin:auto auto 0;
 .portrait{object-fit:cover;object-position:50% 20%}.quick{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-7px 3px 4px}.quick button{font-size:13px;color:var(--gold);min-height:36px;max-width:62%;padding:3px 5px;white-space:nowrap;overflow:hidden;display:block;text-overflow:ellipsis}.quick button:first-child{color:#dbc6df}
 .modelHead{background:linear-gradient(112deg,#3b2739,#291b2c);padding:14px;border:1px solid #9c684e;border-radius:16px}.modelHead strong{display:block;font-size:17px;overflow-wrap:anywhere;margin-bottom:8px}.modelHead .row{margin-bottom:0}.modelHead small{letter-spacing:.05em;color:#f2b284}.selected,.picked{border-color:var(--gold)!important;color:var(--gold);background:#382437!important}
 .modelRow{display:flex;align-items:center;gap:0;border:1px solid var(--edge);border-radius:15px;background:#291e30;margin:9px 0}.modelRow>button:first-child{flex:1;text-align:left;justify-content:flex-start;overflow-wrap:anywhere;color:#fff2e6;padding:14px}.modelRow small{margin-top:4px}.star{color:var(--gold);font-size:24px}.caption{margin:12px 0}#tabs button{font-size:13px;padding:8px 3px}.cardRow{padding:0;overflow:hidden;gap:14px;align-items:stretch;margin:14px 0}.cardRow .portrait{margin:0;flex:0 0 35%;height:175px;border-radius:0}.cardRow>span:last-child{padding:12px 9px 10px 0;min-width:0}.snippet{font-weight:400;color:#deccde;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:7px 0;font-size:14px}.cardRow b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}a{color:var(--gold)}#modelQuery,#cardQuery{position:sticky;top:66px;background:#211827;z-index:1}.meta{overflow-wrap:anywhere}
+
+[hidden]{display:none!important}
 </style></head>
 <body><header id="top"></header><main id="log"></main><div id="status" hidden></div>
 <footer><div id="composer"><button id="more" aria-label="Story tools"></button><textarea rows="1" placeholder="Write a message…" id="draft" aria-label="Message"></textarea><button id="send" aria-label="Send"></button></div></footer>
@@ -105,17 +107,30 @@ function demo(a){
 }
 if(typeof module!=='undefined')module.exports={seed,current,prompt,tracker,extract,change,fork,chat,days,parseCards,demo}
 </script><script>const OR='https://openrouter.ai/api/v1/'
+// A catalog entry describes possible routes, not a guarantee for every endpoint.
+function supports(p,key){
+ if(Array.isArray(p.supported)&&!p.supported.includes(key))return false
+ const model=(p.model||'').replace(/^~/,'').split(':')[0]
+ const deep=/^deepseek\/deepseek-(v4|flash|r1)/.test(model)
+ const thinking=p.think&&p.think!=='Default'&&p.think!=='none'
+ if(deep&&thinking&&['temperature','top_k'].includes(key))return false
+ if(key==='top_p'){
+  if(model==='deepseek/deepseek-v4-pro'&&thinking)return false
+  if(model==='deepseek/deepseek-flash'&&p.think==='none')return false
+ }
+ return true
+}
 function requestBody(p,messages,model,aux=false){
  const out={model,messages,stream:true}
  if(p.provider!=='OpenRouter')return {...out,temperature:aux?0.1:p.temp}
  const prefs=aux&&model!==p.model?p.presets?.find(x=>x.model===model)||{}:p
  if(prefs.flex)out.service_tier='flex'
- if(aux){out.temperature=.1;out.max_tokens=1500}
+ if(aux){if(supports(prefs,'max_tokens'))out.max_tokens=1500}
  else{
-  for(const [src,key] of Object.entries({temp:'temperature',top:'top_p',repeat:'repetition_penalty',max:'max_tokens'})){
-   if(Number.isFinite(p[src]))out[key]=p[src]
+  for(const [src,key] of Object.entries({temp:'temperature',top:'top_p',k:'top_k',repeat:'repetition_penalty',max:'max_tokens'})){
+   if(supports(p,key)&&Number.isFinite(p[src]))out[key]=p[src]
   }
-  if(p.think&&p.think!=='Default')out.reasoning={effort:p.think,exclude:true}
+  if(supports(p,'reasoning')&&p.think&&p.think!=='Default')out.reasoning={effort:p.think,exclude:true}
  }
  return out
 }
@@ -152,7 +167,7 @@ async function completion(url,key,body,delta,signal){
  if(!done)throw Error('Stream interrupted')
  return meta
 }
-if(typeof module!=='undefined')module.exports={completion,requestBody}
+if(typeof module!=='undefined')module.exports={supports,completion,requestBody}
 </script><script>// Read metadata and the primary portrait only. No archive entries touch the filesystem.
 const decode=b=>new TextDecoder().decode(b)
 function unpackJSON(v){
@@ -252,17 +267,27 @@ async function importFile(file){
 if(typeof module!=='undefined')module.exports={pngCard,charx}
 </script><script>// Credentials are deliberately separate from all persisted state.
 let sessionKey='',catalog=[],catalogStatus='',modelList=[],modelTab='Browse',filterText='',controller=null
+let sealedKey=null,editingSupport
+async function vault(pass,secret,record){
+ const encoder=new TextEncoder(),salt=record?.salt||crypto.getRandomValues(new Uint8Array(16))
+ const iv=record?.iv||crypto.getRandomValues(new Uint8Array(12))
+ const material=await crypto.subtle.importKey('raw',encoder.encode(pass),'PBKDF2',false,['deriveKey'])
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ if(record)return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,record.data))
+ const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,encoder.encode(secret))
+ return {data,iv,salt}
+}
 const getPrefs=()=>s.settings.presets||[]
 const modelPrice=n=>n==null||Number(n)<0?'—':'$'+Number((n*1e6).toFixed(5))
 const checkBox=(id,title,on)=>'<label><input type="checkbox" id="'+id+'" '+(on?'checked':'')+'> '+title+'</label>'
-function dbRequest(value){
+function dbRequest(value,slot='main'){
  return new Promise((resolve,reject)=>{
   const req=indexedDB.open('reverie-workspace',1)
   req.onupgradeneeded=()=>req.result.createObjectStore('stories')
   req.onerror=()=>reject(req.error)
   req.onsuccess=()=>{
    const db=req.result,tx=db.transaction('stories',value?'readwrite':'readonly'),table=tx.objectStore('stories')
-   const op=value?table.put(value,'main'):table.get('main')
+   const op=value===null?table.delete(slot):value?table.put(value,slot):table.get(slot)
    tx.oncomplete=()=>{db.close();resolve(op.result)}
    tx.onabort=()=>{db.close();reject(tx.error)}
   }
@@ -273,10 +298,15 @@ function labelModel(p){
 }
 function connect(){
  modal('OpenRouter',btn('models',icon('back')+' Models','plain')+
- '<p>Requests go directly to OpenRouter. Your key stays in this tab’s memory until you reload, close or disconnect. Chats and cards stay in this browser. Selected context goes to your provider.</p>'+
+ '<p>OpenRouter receives the selected chat context. Your API key stays out of exports and GitHub.</p>'+
+ (sealedKey?'<div class="box"><b>Saved on this device · '+(sessionKey?'Unlocked':'Locked')+'</b>'+
+ (!sessionKey?'<label>Unlock passphrase<input id="unlockPass" type="password" autocomplete="current-password"></label>'+btn('unlock','Unlock saved key','wide primary'):btn('forgetKey','Lock now'))+
+ btn('removeKey','Remove saved key','wide')+'</div>':'')+
  '<a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">Create a key with a spending limit ↗</a>'+
  '<label>OpenRouter API key<input id="secret" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-…"></label>'+
- btn('connectKey','Use key for this session','wide primary')+(sessionKey?btn('forgetKey','Disconnect'):''))
+ (!sealedKey?'<label>Passphrase to remember key · optional<input id="keepPass" type="password" autocomplete="new-password" placeholder="12+ characters"></label>'+
+ '<small>Use a unique passphrase to encrypt this key in this browser. Unlock after a reload. Leave empty for this page only. A lost passphrase cannot be recovered.</small>':'<small>A temporary key does not replace the saved one.</small>')+
+ btn('connectKey','Connect','wide primary')+(sessionKey&&!sealedKey?btn('forgetKey','Disconnect'):''))
 }
 async function loadCatalog(){
  if(catalogStatus==='Loading models…')return
@@ -287,6 +317,10 @@ async function loadCatalog(){
   const items=(await r.json()).data.filter(x=>typeof x.id==='string'&&(!x.architecture?.output_modalities||x.architecture.output_modalities.includes('text')))
   if(!items.length)throw Error()
   catalog=items;catalogStatus=''
+  for(const pref of [s.settings,...getPrefs()]){
+   let matched=catalog.find(x=>x.id===pref.model)
+   if(matched?.supported_parameters)pref.supported=matched.supported_parameters
+  }
  }catch{catalogStatus='Catalog unavailable. Refresh or enter a model ID manually.'}
  drawModels()
 }
@@ -314,16 +348,17 @@ function drawModels(){
  $('modelRows').innerHTML='<small class="caption">'+esc(catalogStatus||modelList.length+' models · In / out per 1M tokens · base rates')+'</small>'+ (html||'<p>Choose a model in Browse or add its ID above.</p>')
 }
 function preset(x){
- let model=x?.id||'',p=getPrefs().find(y=>y.model===model)||{...defaultSettings,model,track:false}
+ let model=x?.id||'',p=getPrefs().find(y=>y.model===model)||{...defaultSettings,temp:null,model,track:false}
  if(model&&s.settings.provider==='OpenRouter'&&s.settings.model===model)p=s.settings
+ editingSupport=x?.supported_parameters??p.supported
  modal('Model settings',btn('models',icon('back')+' All models','plain')+
  (x?.name?'<div class="box"><b>'+esc(x.name)+'</b><small>'+esc(x.context_length||'Unknown')+' context · '+modelPrice(x.pricing?.prompt)+' input / '+modelPrice(x.pricing?.completion)+' output per million</small><details><summary>Model details</summary><p>'+esc(x.description)+'</p><small>'+esc(x.supported_parameters?.join(', '))+'</small></details></div>':'')+
  inp('OpenRouter model ID','model',model)+checkBox('flex','Request Flex processing',p.flex)+
  '<small>Requests service_tier = flex. Availability and price depend on the endpoint. No automatic retry at standard rates.</small>'+
- '<div class="row">'+inp('Temperature','temp',p.temp,'number')+inp('Top P','topP',p.top,'number')+'</div>'+
+ '<div class="row">'+inp('Temperature','temp',p.temp,'number')+inp('Top P','topP',p.top,'number')+inp('Top K','topK',p.k,'number')+'</div>'+
  '<div class="row">'+inp('Max reply tokens','max',p.max,'number')+inp('Repetition penalty','repeat',p.repeat,'number')+'</div>'+
  '<label>Reasoning effort'+select('think',['Default','none','minimal','low','medium','high','xhigh'],p.think)+'</label>'+
- '<small>Blank values use provider defaults. Supported parameters vary by model.</small>'+
+ '<small id=capNote></small>'+
  inp('Input budget · approximate tokens','limit',p.limit,'number')+
  checkBox('track','Update profiles after replies',p.track)+
  '<small>One extra paid request per reply. A different tracker uses its own saved Flex setting.</small>'+
@@ -331,6 +366,14 @@ function preset(x){
  area('Writing instructions','instructions',p.instructions,6)+area('Avoid and flag · one phrase per line','ban',p.ban)+
  btn('use','Save & use model','wide primary'))
  if(model)$('model').readOnly=true
+ function adapt(){
+  let caps={model:$('model').value.trim(),supported:editingSupport,think:$('think').value}
+  for(const [id,k] of Object.entries({think:'reasoning',temp:'temperature',topP:'top_p',topK:'top_k',repeat:'repetition_penalty',max:'max_tokens'})){
+   $(id).closest('label').hidden=!supports(caps,k)
+  }
+  $('capNote').textContent=(editingSupport?'Filtered by OpenRouter’s catalog. Individual endpoints may ignore parameters.':'No catalog data. Settings are unverified.')+' Blank values use provider defaults.'+(/deepseek/i.test(caps.model)?' Default thinking may vary by route. DeepSeek Flash can restrict Top P to 0.95–1.':'' )
+ }
+ $('think').onchange=adapt;$('model').oninput=adapt;adapt()
 }
 function setPreset(){
  const read=id=>$(id).value.trim()
@@ -343,7 +386,7 @@ function setPreset(){
  let model=read('model')
  if(!model||/\s/.test(model))throw Error('Enter an exact OpenRouter model ID')
  let prefs=getPrefs(),old=prefs.find(x=>x.model===model)
- const next={provider:'OpenRouter',model,star:!!old?.star,temp:num('temp',0,2),top:num('topP',0,1),repeat:num('repeat',0,2),limit:num('limit',256,5000000,true),max:num('max',1,1000000,true),think:read('think'),flex:$('flex').checked,track:$('track').checked,aux:read('aux'),instructions:read('instructions'),ban:read('ban')}
+ const next={supported:editingSupport,provider:'OpenRouter',model,star:!!old?.star,temp:num('temp',0,2),top:num('topP',0,1),k:num('topK',0,1000000,true),repeat:num('repeat',0,2),limit:num('limit',256,5000000,true),max:num('max',1,1000000,true),think:read('think'),flex:$('flex').checked,track:$('track').checked,aux:read('aux'),instructions:read('instructions'),ban:read('ban')}
  s.settings={...next,presets:[next,...prefs.filter(x=>x.model!==model)]}
 }
 function gallery(){
@@ -465,6 +508,7 @@ $('send').innerHTML=icon('send');$('send').dataset.act='send'
 $('more').innerHTML=icon('plus');$('more').dataset.act='tools'
 async function sync(){
  if(local){
+  sealedKey=await dbRequest(undefined,'openrouter-v1')
   s=await dbRequest()||JSON.parse(store.getItem('reverie-v1'))||seed()
   if(!s.pagesVersion){
    s.settings={...s.settings,provider:'OpenRouter',model:'',track:false}
@@ -549,21 +593,35 @@ async function action(cmd){
  case 'other':return other()
  case 'models':return models()
  case 'connect':return connect()
+ case 'removeKey':return modal('Remove saved key?', '<p>This removes the encrypted copy on this device and disconnects this tab. Your key remains active at OpenRouter.</p>'+btn('erase','Remove from device')+btn('connect','Cancel'))
+ case 'erase':await dbRequest(null,'openrouter-v1');sealedKey=null;sessionKey='';return connect()
+ case 'unlock':{
+  const pass=v('unlockPass')
+  try{sessionKey=await vault(pass,null,sealedKey)}catch{throw Error('Could not unlock. Check your passphrase.')}
+  if(p.model){dlg.close();return toast('Key unlocked')}
+  return models()}
  case 'connectKey':{
   if(!v('secret')||/\s/.test(v('secret')))throw Error('Enter your OpenRouter API key.')
-  sessionKey=v('secret');$('secret').value=''
+  const key=v('secret'),pass=$('keepPass')?v('keepPass'):''
+  if(pass){
+   if(pass.length<12)throw Error('Use a passphrase of at least 12 characters.')
+   if(pass===key)throw Error('Use a different passphrase from the key.')
+   const record=await vault(pass,key)
+   await dbRequest(record,'openrouter-v1');sealedKey=record
+  }
+  sessionKey=key;dlg.querySelectorAll('input[type=password]').forEach(el=>el.value='')
   if(p.model){dlg.close();return toast('Key loaded for this tab')}
   return models()}
  case 'forgetKey':sessionKey='';return models()
  case 'tab':modelTab=['Browse','My models','★ Saved'][i];return drawModels()
  case 'refresh':return void loadCatalog()
  case 'custom':return preset()
- case 'activeModel':return preset(catalog.find(x=>x.id===p.model)||{id:p.model})
+ case 'activeModel':if(!catalog.length)await loadCatalog();return preset(catalog.find(x=>x.id===p.model)||{id:p.model})
  case 'model':return preset(modelList[i])
  case 'star':{
   let id=modelList[i].id
   let prefs=p.presets??=[],item=prefs.find(x=>x.model===id)
-  if(!item){item={...defaultSettings,provider:'OpenRouter',model:id,track:false};prefs.push(item)}
+  if(!item){item={...defaultSettings,temp:null,supported:modelList[i].supported_parameters,provider:'OpenRouter',model:id,track:false};prefs.push(item)}
   item.star=!item.star;await save();return drawModels()}
  case 'use':setPreset();await save();render(false)
  if(local&&!sessionKey)return connect()
@@ -637,6 +695,6 @@ document.onclick=async e=>{
  else toast(err.message)
  }finally{saving=false}
 }
-dlg.addEventListener('close',()=>{if($('secret'))$('secret').value=''})
+dlg.addEventListener('close',()=>{dlg.querySelectorAll('input[type=password]').forEach(el=>el.value='')})
 sync().catch(e=>{$('status').hidden=false;$('status').textContent='Could not open workspace. '+e.message})
 </script></body></html>

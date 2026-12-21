@@ -52,6 +52,7 @@ $('send').innerHTML=icon('send');$('send').dataset.act='send'
 $('more').innerHTML=icon('plus');$('more').dataset.act='tools'
 async function sync(){
  if(local){
+  sealedKey=await dbRequest(undefined,'openrouter-v1')
   s=await dbRequest()||JSON.parse(store.getItem('reverie-v1'))||seed()
   if(!s.pagesVersion){
    s.settings={...s.settings,provider:'OpenRouter',model:'',track:false}
@@ -136,21 +137,35 @@ async function action(cmd){
  case 'other':return other()
  case 'models':return models()
  case 'connect':return connect()
+ case 'removeKey':return modal('Remove saved key?', '<p>This removes the encrypted copy on this device and disconnects this tab. Your key remains active at OpenRouter.</p>'+btn('erase','Remove from device')+btn('connect','Cancel'))
+ case 'erase':await dbRequest(null,'openrouter-v1');sealedKey=null;sessionKey='';return connect()
+ case 'unlock':{
+  const pass=v('unlockPass')
+  try{sessionKey=await vault(pass,null,sealedKey)}catch{throw Error('Could not unlock. Check your passphrase.')}
+  if(p.model){dlg.close();return toast('Key unlocked')}
+  return models()}
  case 'connectKey':{
   if(!v('secret')||/\s/.test(v('secret')))throw Error('Enter your OpenRouter API key.')
-  sessionKey=v('secret');$('secret').value=''
+  const key=v('secret'),pass=$('keepPass')?v('keepPass'):''
+  if(pass){
+   if(pass.length<12)throw Error('Use a passphrase of at least 12 characters.')
+   if(pass===key)throw Error('Use a different passphrase from the key.')
+   const record=await vault(pass,key)
+   await dbRequest(record,'openrouter-v1');sealedKey=record
+  }
+  sessionKey=key;dlg.querySelectorAll('input[type=password]').forEach(el=>el.value='')
   if(p.model){dlg.close();return toast('Key loaded for this tab')}
   return models()}
  case 'forgetKey':sessionKey='';return models()
  case 'tab':modelTab=['Browse','My models','★ Saved'][i];return drawModels()
  case 'refresh':return void loadCatalog()
  case 'custom':return preset()
- case 'activeModel':return preset(catalog.find(x=>x.id===p.model)||{id:p.model})
+ case 'activeModel':if(!catalog.length)await loadCatalog();return preset(catalog.find(x=>x.id===p.model)||{id:p.model})
  case 'model':return preset(modelList[i])
  case 'star':{
   let id=modelList[i].id
   let prefs=p.presets??=[],item=prefs.find(x=>x.model===id)
-  if(!item){item={...defaultSettings,provider:'OpenRouter',model:id,track:false};prefs.push(item)}
+  if(!item){item={...defaultSettings,temp:null,supported:modelList[i].supported_parameters,provider:'OpenRouter',model:id,track:false};prefs.push(item)}
   item.star=!item.star;await save();return drawModels()}
  case 'use':setPreset();await save();render(false)
  if(local&&!sessionKey)return connect()
@@ -224,5 +239,5 @@ document.onclick=async e=>{
  else toast(err.message)
  }finally{saving=false}
 }
-dlg.addEventListener('close',()=>{if($('secret'))$('secret').value=''})
+dlg.addEventListener('close',()=>{dlg.querySelectorAll('input[type=password]').forEach(el=>el.value='')})
 sync().catch(e=>{$('status').hidden=false;$('status').textContent='Could not open workspace. '+e.message})

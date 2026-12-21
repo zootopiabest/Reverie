@@ -1,15 +1,28 @@
 const OR='https://openrouter.ai/api/v1/'
+// A catalog entry describes possible routes, not a guarantee for every endpoint.
+function supports(p,key){
+ if(Array.isArray(p.supported)&&!p.supported.includes(key))return false
+ const model=(p.model||'').replace(/^~/,'').split(':')[0]
+ const deep=/^deepseek\/deepseek-(v4|flash|r1)/.test(model)
+ const thinking=p.think&&p.think!=='Default'&&p.think!=='none'
+ if(deep&&thinking&&['temperature','top_k'].includes(key))return false
+ if(key==='top_p'){
+  if(model==='deepseek/deepseek-v4-pro'&&thinking)return false
+  if(model==='deepseek/deepseek-flash'&&p.think==='none')return false
+ }
+ return true
+}
 function requestBody(p,messages,model,aux=false){
  const out={model,messages,stream:true}
  if(p.provider!=='OpenRouter')return {...out,temperature:aux?0.1:p.temp}
  const prefs=aux&&model!==p.model?p.presets?.find(x=>x.model===model)||{}:p
  if(prefs.flex)out.service_tier='flex'
- if(aux){out.temperature=.1;out.max_tokens=1500}
+ if(aux){if(supports(prefs,'max_tokens'))out.max_tokens=1500}
  else{
-  for(const [src,key] of Object.entries({temp:'temperature',top:'top_p',repeat:'repetition_penalty',max:'max_tokens'})){
-   if(Number.isFinite(p[src]))out[key]=p[src]
+  for(const [src,key] of Object.entries({temp:'temperature',top:'top_p',k:'top_k',repeat:'repetition_penalty',max:'max_tokens'})){
+   if(supports(p,key)&&Number.isFinite(p[src]))out[key]=p[src]
   }
-  if(p.think&&p.think!=='Default')out.reasoning={effort:p.think,exclude:true}
+  if(supports(p,'reasoning')&&p.think&&p.think!=='Default')out.reasoning={effort:p.think,exclude:true}
  }
  return out
 }
@@ -46,4 +59,4 @@ async function completion(url,key,body,delta,signal){
  if(!done)throw Error('Stream interrupted')
  return meta
 }
-if(typeof module!=='undefined')module.exports={completion,requestBody}
+if(typeof module!=='undefined')module.exports={supports,completion,requestBody}
