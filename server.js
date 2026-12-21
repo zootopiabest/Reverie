@@ -13,27 +13,11 @@ const routes={
  OpenRouter:['https://openrouter.ai/api/v1/',process.env.OPENROUTER_API_KEY],
  Custom:[process.env.OPENAI_BASE_URL,process.env.OPENAI_API_KEY]
 }
+const {completion,requestBody}=require('./public/router')
 async function stream(p,messages,model,delta,aux=false){
  const [url,key]=routes[p.provider]||[]
  if(!url||(!key&&p.provider!=='Custom')||!model.trim())throw Error('Configure the server provider and model ID first.')
- const res=await fetch(url.replace(/\/?$/,'/chat/completions'),{method:'POST',redirect:'error',signal:AbortSignal.timeout(240000),headers:{'Content-Type':'application/json',...(key?{Authorization:'Bearer '+key}:{})},body:JSON.stringify({model,messages,stream:true,temperature:aux?0.1:p.temp})})
- if(!res.ok)throw Error('Provider returned HTTP '+res.status)
- let buf='',done=false
- for await(let part of res.body.pipeThrough(new TextDecoderStream())){
-  buf+=part
-  let lines=buf.split('\n');buf=lines.pop()
-  for(let l of lines){
-   if(!l.startsWith('data:'))continue
-   let data=l.slice(5).trim()
-   if(data==='[DONE]')return
-   let x=JSON.parse(data)
-   if(x.error)throw Error('Provider stream error')
-   let c=x.choices?.[0]
-   if(c?.finish_reason)done=true
-   if(c?.delta?.content)delta(c.delta.content)
-  }
- }
- if(!done)throw Error('Stream interrupted')
+ return completion(url.replace(/\/?$/,'/chat/completions'),key,requestBody(p,messages,model,aux),delta,AbortSignal.timeout(480000))
 }
 let job=null
 async function run(s){
@@ -41,13 +25,13 @@ async function run(s){
  job={text:'',stage:'Writing'}
  delete s.warning
  try{
-  let items=[]
+  let items=[],meta
   if(p.provider==='Demo'){
    let d=demo(a);items=d.items
    for(let word of d.text.split(' ')){job.text+=word+' ';await new Promise(r=>setTimeout(r,45))}
-  }else await stream(p,prompt(a,p),p.model,t=>job.text+=t)
+  }else meta=await stream(p,prompt(a,p),p.model,t=>job.text+=t)
   if(!job.text.trim())throw Error('No reply received')
-  a.messages.push({role:'assistant',text:job.text.trim(),model:p.provider==='Demo'?'Demo':p.model})
+  a.messages.push({role:'assistant',text:job.text.trim(),meta,flex:p.provider==='OpenRouter'&&p.flex,model:p.provider==='Demo'?'Demo':p.model})
   write(s)
   if(p.track){
    job.stage='Checking profile'
@@ -63,7 +47,7 @@ async function run(s){
  }catch(e){s.warning='Generation failed. '+e.message}
  finally{write(s);job=null}
 }
-const files={'/':'index.html','/core.js':'core.js','/app.js':'app.js','/style.css':'style.css','/gallery.webp':'gallery.webp','/chat.webp':'chat.webp','/manifest.webmanifest':'manifest.webmanifest','/icon.png':'icon.png','/small.png':'small.png'}
+const files={'/explorer.js':'explorer.js','/router.js':'router.js','/cards.js':'cards.js','/':'index.html','/core.js':'core.js','/app.js':'app.js','/style.css':'style.css','/gallery.webp':'gallery.webp','/chat.webp':'chat.webp','/manifest.webmanifest':'manifest.webmanifest','/icon.png':'icon.png','/small.png':'small.png'}
 createServer(async(req,res)=>{
  const send=(v,status=200)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(v))}
  try{
@@ -72,7 +56,7 @@ createServer(async(req,res)=>{
  if(Object.hasOwn(files,path)){
   const file=files[path],mime={html:'text/html',js:'text/javascript',css:'text/css',webp:'image/webp',png:'image/png',webmanifest:'application/manifest+json'}
   const body=readFileSync('public/'+file)
-  res.writeHead(200,{'Content-Type':mime[file.split('.').pop()],"Content-Security-Policy":"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"})
+  res.writeHead(200,{'Content-Type':mime[file.split('.').pop()],"Content-Security-Policy":"default-src 'self'; connect-src 'self' https://openrouter.ai; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"})
   return res.end(body)
  }
  if(req.headers['x-reverie']!=='1'||(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host))return send('Forbidden',403)

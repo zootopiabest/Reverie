@@ -50,3 +50,57 @@ test('server streams, persists, rejects stale writes, updates fields from second
  let a=current((await (await api('state')).json()).state)
  assert.equal(a.fields.Residence,'Boulder');assert.equal(a.messages.at(-1).text,'“It’s nice here.”')
 })
+const {pngCard,charx}=require('./public/cards')
+const {requestBody,completion}=require('./public/router')
+const z=require('node:zlib')
+const specimen={spec:'chara_card_v3',spec_version:'3.0',data:{name:'Ren 雨',first_mes:'Hello',alternate_greetings:['Two'],assets:[{type:'icon',name:'main',uri:'embeded://assets/icon/images/main.png'}]}}
+function chunk(tag,obj){
+ const body=Buffer.from('tEXt'+tag+'\0'+Buffer.from(JSON.stringify(obj)).toString('base64'))
+ let n=Buffer.alloc(4),crc=Buffer.alloc(4)
+ n.writeUInt32BE(body.length-4);crc.writeUInt32BE(z.crc32(body));return Buffer.concat([n,body,crc])
+}
+const image=require('node:fs').readFileSync('public/small.png')
+test('PNG prefers CCv3 over legacy chara, keeps Unicode and greetings',async()=>{
+ const bytes=Buffer.concat([image.subarray(0,-12),chunk('chara',{name:'Legacy'}),chunk('ccv3',specimen),image.subarray(-12)])
+ const [c]=parseCards(await pngCard(bytes))
+ assert.equal(c.name,'Ren 雨');assert.equal(c.greetings.length,2)
+ await assert.rejects(pngCard(image),/metadata/)
+})
+test('CharX deflated card and stored primary icon',async()=>{
+ const files=[],entries=[];let offset=0
+ for(const [path,raw,mode] of [['card.json',Buffer.from(JSON.stringify(specimen)),8],['assets/icon/images/main.png',image,0]]){
+  const data=mode?z.deflateRawSync(raw):raw
+  const local=Buffer.alloc(30),central=Buffer.alloc(46)
+  local.writeUInt32LE(0x04034b50);local.writeUInt16LE(20,4);local.writeUInt16LE(mode,8);local.writeUInt32LE(z.crc32(raw),14);local.writeUInt32LE(data.length,18);local.writeUInt32LE(raw.length,22);local.writeUInt16LE(path.length,26)
+  central.writeUInt32LE(0x02014b50);local.copy(central,6,4);central.writeUInt32LE(offset,42)
+  files.push(local,Buffer.from(path),data);entries.push(central,Buffer.from(path));offset+=30+path.length+data.length
+ }
+ let end=Buffer.alloc(22);end.writeUInt32LE(0x06054b50);end.writeUInt16LE(2,8);end.writeUInt16LE(2,10);end.writeUInt32LE(Buffer.concat(entries).length,12);end.writeUInt32LE(offset,16)
+ const zip=Buffer.concat([...files,...entries,end])
+ const out=await charx(zip);assert.deepEqual(out.raw,specimen);assert.equal(Buffer.compare(out.image,image),0)
+ await assert.rejects(charx(zip.subarray(0,-22)))
+})
+test('Flex is opt-in, scoped to presets, and never leaks to other providers',()=>{
+ let p={provider:'OpenRouter',model:'x',temp:.8,flex:true,max:300,top:.9,repeat:1.1,think:'low'}
+ let req=requestBody(p,[],'x')
+ assert.equal(req.service_tier,'flex');assert.equal(req.top_p,.9);assert.equal(req.max_tokens,300)
+ assert.equal(req.reasoning.effort,'low')
+ assert.equal(requestBody(p,[],'y',true).service_tier,undefined)
+ p.presets=[{model:'y',flex:true}]
+ assert.equal(requestBody(p,[],'y',true).service_tier,'flex')
+ assert.equal(requestBody({...p,flex:false},[],'x').service_tier,undefined)
+ assert.equal(requestBody({...p,provider:'Gemini'},[],'x').service_tier,undefined)
+})
+test('OpenRouter streaming wire format, usage and errors',async t=>{
+ let server=http.createServer(async(req,res)=>{
+  let text='';for await(let c of req)text+=c
+  if(req.headers.authorization!=='Bearer test-only'||JSON.parse(text).service_tier!=='flex'){res.writeHead(401);return res.end()}
+  res.write(': heartbeat\n\ndata: {"choices":[{"delta":{"content":"hello"}}]}\r\n')
+  res.end('data: {"service_tier":"flex","usage":{"cost":0.02,"total_tokens":11}}\n\ndata: [DONE]')
+ }).listen(0,'127.0.0.1')
+ await once(server,'listening');t.after(()=>server.close())
+ let out='',url='http://127.0.0.1:'+server.address().port
+ const meta=await completion(url,'test-only',{service_tier:'flex'},delta=>out+=delta)
+ assert.equal(out,'hello');assert.deepEqual(meta,{tier:'flex',tokens:11,cost:.02})
+ await assert.rejects(completion(url,'',{},()=>{}),/401/)
+})

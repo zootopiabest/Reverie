@@ -1,9 +1,12 @@
-<!doctype html><html data-preview lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><meta name="theme-color" content="#211727"><title>Reverie</title><style>*{box-sizing:border-box}body{margin:auto;background:#161019;color:#f6eae4;font:15px/1.55 system-ui,sans-serif;max-width:620px;height:100dvh;display:flex;flex-direction:column;color-scheme:dark;--gold:#ffb474;--dim:#bfabc4;--edge:#48364d}button,input,textarea,select{font:inherit;color:inherit;border-radius:12px;background:#291e30;border:1px solid var(--edge);padding:10px;min-width:0}button,select{cursor:pointer}button{font-weight:550;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px}button:active{background:#604060}button:disabled{opacity:.45}button svg{width:21px;height:21px;flex-shrink:0}input,textarea,select{width:100%;padding:11px}textarea{resize:vertical}button:focus-visible,input:focus,textarea:focus,select:focus{outline:1px solid var(--gold)}
+<!doctype html><html data-preview lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://openrouter.ai; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><meta name="theme-color" content="#211727"><title>Reverie</title><style>*{box-sizing:border-box}body{margin:auto;background:#161019;color:#f6eae4;font:15px/1.55 system-ui,sans-serif;max-width:620px;height:100dvh;display:flex;flex-direction:column;color-scheme:dark;--gold:#ffb474;--dim:#bfabc4;--edge:#48364d}button,input,textarea,select{font:inherit;color:inherit;border-radius:12px;background:#291e30;border:1px solid var(--edge);padding:10px;min-width:0}button,select{cursor:pointer}button{font-weight:550;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px}button:active{background:#604060}button:disabled{opacity:.45}button svg{width:21px;height:21px;flex-shrink:0}input,textarea,select{width:100%;padding:11px}textarea{resize:vertical}button:focus-visible,input:focus,textarea:focus,select:focus{outline:1px solid var(--gold)}
 header,footer{background:#211727;z-index:1}header{padding:calc(8px + env(safe-area-inset-top)) 10px 8px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--edge)}header button{background:none;border:0;padding:8px}header .identity{flex:1;min-width:0;justify-content:flex-start;padding:0;text-align:left;gap:10px}header .identity span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}small,.muted{font-size:12px;color:var(--dim);font-weight:450}small{display:block}main{overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#694f6d transparent;padding:0 11px 14px}
 article{display:flow-root;font-size:16px;line-height:1.68;padding:0 6px 12px;overflow-wrap:anywhere}article.user{background:linear-gradient(#291c29,transparent);border-radius:12px;padding:0 10px 14px}article+article{margin-top:12px}.portrait{display:block;float:left;margin:0 14px 5px -5px;width:34%;aspect-ratio: .76;border-radius:10px;background:#432841 center/cover;box-shadow:inset 0 0 0 1px #ffffff0d}.user .portrait{float:right;margin:0 -9px 5px 12px}.mini{float:none!important;width:38px!important;height:38px;margin:0!important;flex-shrink:0}.initial{display:grid;place-items:center;color:#ffbc85;font:35px Georgia;background:linear-gradient(145deg,#60334e,#382846)}.mini.initial{font-size:20px}
 .by{display:flex;align-items:center;gap:6px;font-size:14px;min-height:37px}.by button{margin-left:auto;padding:4px 6px;min-height:34px}.by b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.by,.meta{border:0}.meta{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #50374e88}.plain,.by button,#more{background:none;border:none;color:#d6bfd8}.prose{white-space:pre-wrap}.speech,em,.gold{color:var(--gold)}.divider{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim);margin:16px 0}.divider:before,.divider:after{content:'';flex:1;height:1px;background:#493448}
 footer{padding:9px 11px calc(9px + env(safe-area-inset-bottom));border-top:1px solid var(--edge)}#composer{background:#18111d;border:1px solid #58425e;display:flex;align-items:end;padding:4px;border-radius:18px;gap:3px}#draft{border:none;outline:none;background:none;resize:none;max-height:28dvh;min-height:44px;padding:10px 2px}#send,.primary{background:var(--gold);color:#28151a;border:none;font-weight:650}#send{width:43px;flex-shrink:0}#status{padding:8px 15px;background:#352136;color:#ffcc98;font-size:13px}#toast{position:fixed;bottom:14%;left:50%;transform:translateX(-50%);border-radius:14px;color:#241427;background:#ffcd9f;padding:10px 16px;width:max-content;max-width:90%;z-index:9}
 dialog{width:min(100%,620px);max-width:none;max-height:94dvh;margin:auto auto 0;padding:0 16px calc(24px + env(safe-area-inset-bottom));background:#201625;border:1px solid #5d4360;color:inherit;border-radius:24px 24px 0 0;overflow:auto}dialog::backdrop{background:#08050bb8}dialog h2{position:sticky;top:0;display:flex;align-items:center;background:#201625;padding:12px 0;margin:0;z-index:2;font-size:19px}h2 button{margin-left:auto}h3{font-size:13px;color:#efb888;letter-spacing:.08em;text-transform:uppercase;margin:20px 0 8px}label{display:block;color:#dac8de;font-size:14px;margin:13px 0}label input,label textarea,label select{margin-top:5px;color:#fff3ec;font-size:16px}.row{display:flex;align-items:center;gap:7px;margin:9px 0}.row>*{flex:1}.wide{width:100%;margin:5px 0;justify-content:flex-start;text-align:left;padding:13px;overflow-wrap:anywhere}.wide.active{border-color:var(--gold);background:#39263a}.box{padding:12px 14px;background:#2e2034;border-radius:14px;margin:8px 0;overflow-wrap:anywhere}.box p{margin:5px 0}.box button{font-size:14px}.clock{background:linear-gradient(120deg,#492d43,#352435);padding:15px;border-radius:16px;margin-bottom:14px}.clock strong{font-size:23px;color:#ffbd85}.clock small{font-size:14px}.field{border-bottom:1px solid var(--edge);padding:9px 0}.field .row{margin:0 0 6px}.field select{flex:0 0 98px;font-size:13px;padding:6px}.field textarea{display:block;resize:vertical;min-height:46px;padding:9px;font-size:16px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold);vertical-align:middle}summary{cursor:pointer;color:var(--gold)}.warning{color:#ffc28f;font-size:13px}p{overflow-wrap:anywhere}details{margin:12px 0}
+.portrait{object-fit:cover;object-position:50% 20%}.quick{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-7px 3px 4px}.quick button{font-size:13px;color:var(--gold);min-height:36px;max-width:62%;padding:3px 5px;white-space:nowrap;overflow:hidden;display:block;text-overflow:ellipsis}.quick button:first-child{color:#dbc6df}
+.modelHead{background:linear-gradient(112deg,#3b2739,#291b2c);padding:14px;border:1px solid #9c684e;border-radius:16px}.modelHead strong{display:block;font-size:17px;overflow-wrap:anywhere;margin-bottom:8px}.modelHead .row{margin-bottom:0}.modelHead small{letter-spacing:.05em;color:#f2b284}.selected,.picked{border-color:var(--gold)!important;color:var(--gold);background:#382437!important}
+.modelRow{display:flex;align-items:center;gap:0;border:1px solid var(--edge);border-radius:15px;background:#291e30;margin:9px 0}.modelRow>button:first-child{flex:1;text-align:left;justify-content:flex-start;overflow-wrap:anywhere;color:#fff2e6;padding:14px}.modelRow small{margin-top:4px}.star{color:var(--gold);font-size:24px}.caption{margin:12px 0}#tabs button{font-size:13px;padding:8px 3px}.cardRow{padding:0;overflow:hidden;gap:14px;align-items:stretch;margin:14px 0}.cardRow .portrait{margin:0;flex:0 0 35%;height:175px;border-radius:0}.cardRow>span:last-child{padding:12px 9px 10px 0;min-width:0}.snippet{font-weight:400;color:#deccde;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:7px 0;font-size:14px}.cardRow b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}a{color:var(--gold)}#modelQuery,#cardQuery{position:sticky;top:66px;background:#211827;z-index:1}.meta{overflow-wrap:anywhere}
 </style></head>
 <body><header id="top"></header><main id="log"></main><div id="status" hidden></div>
 <footer><div id="composer"><button id="more" aria-label="Story tools"></button><textarea rows="1" placeholder="Write a message…" id="draft" aria-label="Message"></textarea><button id="send" aria-label="Send"></button></div></footer>
@@ -18,7 +21,7 @@ function card(raw){
  if(typeof d.name!=='string'||!d.name.trim())return
  const greetings=[d.first_mes,d.firstMessage,d.greeting,...[d.greetings,d.alternate_greetings,d.alternateGreetings].filter(Array.isArray).flat()].map(x=>typeof x==='string'?x:x?.content||x?.message||x?.text).filter(x=>typeof x==='string'&&x.trim())
  const fields={...base}
- for(let [k,v] of Object.entries({Description:d.description,Personality:d.personality,Scenario:d.scenario,Instructions:d.system_prompt,Examples:d.mes_example,Occupation:d.occupation,Residence:d.residence}))if(typeof v==='string')fields[k]=v
+ for(let [k,v] of Object.entries({Description:d.description,Personality:d.personality,Scenario:d.scenario,Instructions:d.system_prompt,Examples:d.mes_example,'After history':d.post_history_instructions,Occupation:d.occupation,Residence:d.residence}))if(typeof v==='string')fields[k]=v
  if(!greetings.length&&!Object.values(fields).some(Boolean))return
  return {id:uid(),name:d.name,fields,greetings:[...new Set(greetings)],raw}
 }
@@ -28,7 +31,7 @@ function parseCards(data){
 }
 function chat(c,i=0,persona='Dustin'){
  let greet=c.greetings[i]?.replaceAll('{{char}}',c.name).replaceAll('{{user}}',persona)
- return {id:uid(),card:c.id,name:c.name,persona,bio:'',title:'New story',art:c.art||'',fields:copy(c.fields),policy:Object.fromEntries(Object.keys(c.fields).map(k=>[k,['Description','Personality','Instructions','Examples','Scenario','Romantic history'].includes(k)?'Review':'Auto'])),events:[],pending:[],messages:greet?[{role:'assistant',text:greet}]:[],summary:'',draft:''}
+ return {id:uid(),card:c.id,name:c.name,persona,bio:'',title:'New story',art:c.art||'',fields:copy(c.fields),policy:Object.fromEntries(Object.keys(c.fields).map(k=>[k,['Description','Personality','Instructions','Examples','After history','Scenario','Romantic history'].includes(k)?'Review':'Auto'])),events:[],pending:[],messages:greet?[{role:'assistant',text:greet}]:[],summary:'',draft:''}
 }
 function seed(){
  let c=card({name:'Hanna Grouse',occupation:'Little Caesars crew member',personality:'Dry, sharp-tongued, private. Enjoys drawing. Affection doesn’t erase her irritation.',first_mes:'Hanna turned the receipt over and drew a tiny, impressively pissed-off pizza on the back.\n\n“Tell me again what you actually do for a living.”'})
@@ -76,7 +79,7 @@ function fork(s,n){
  s.chats.unshift(a);s.active=a.id;return a
 }
 function prompt(a,p){
- const facts=Object.entries(a.fields).filter(([k,v])=>v).map(([k,v])=>k+' = '+v).join('\n')
+ const facts=Object.entries(a.fields).filter(([k,v])=>v).map(([k,v])=>k+' = '+v.replaceAll(/{{char}}/gi,()=>a.name).replaceAll(/{{user}}/gi,()=>a.persona)).join('\n')
  const sys=[p.instructions,'Character: '+a.name,'Player: '+a.persona+' '+a.bio,'Current fields override stale description and history. Use details only when relevant.\n'+facts,days(a.fields)!=null?'Calendar days since meeting: '+days(a.fields):'',a.summary&&'Earlier events: '+a.summary,p.ban&&'Avoid these phrases and close variations:\n'+p.ban].filter(Boolean).join('\n\n')
  let left=p.limit*3-sys.length,tail=[]
  for(let m of [...a.messages].reverse()){
@@ -101,6 +104,313 @@ function demo(a){
  return {text:m?'Hanna scrolled back up to the address. “Could you save that somewhere? I’m going to lose this damn text.”':['“Good. Because I’ve got about six questions, and the first one’s how much.”\n\nHanna folded the receipt into quarters and slipped it into her pocket.','“Hang on.” Hanna dug a pen out of her apron. “Say that again, slower this time.”','Hanna uncapped the pen with her teeth. “Okay. What’s the catch?”'][Math.floor(Math.random()*3)],items:m?[{key,value:m[2],source:a.messages.length,quote:text}]:[]}
 }
 if(typeof module!=='undefined')module.exports={seed,current,prompt,tracker,extract,change,fork,chat,days,parseCards,demo}
+</script><script>const OR='https://openrouter.ai/api/v1/'
+function requestBody(p,messages,model,aux=false){
+ const out={model,messages,stream:true}
+ if(p.provider!=='OpenRouter')return {...out,temperature:aux?0.1:p.temp}
+ const prefs=aux&&model!==p.model?p.presets?.find(x=>x.model===model)||{}:p
+ if(prefs.flex)out.service_tier='flex'
+ if(aux){out.temperature=.1;out.max_tokens=1500}
+ else{
+  for(const [src,key] of Object.entries({temp:'temperature',top:'top_p',repeat:'repetition_penalty',max:'max_tokens'})){
+   if(Number.isFinite(p[src]))out[key]=p[src]
+  }
+  if(p.think&&p.think!=='Default')out.reasoning={effort:p.think,exclude:true}
+ }
+ return out
+}
+async function completion(url,key,body,delta,signal){
+ const res=await fetch(url,{method:'POST',redirect:'error',referrerPolicy:'no-referrer',credentials:'omit',signal,
+ headers:{'Content-Type':'application/json',...(key?{Authorization:'Bearer '+key}:{})},body:JSON.stringify(body)})
+ if(!res.ok){
+  const hint={401:'Check your key.',402:'Insufficient credits or key limit.',429:'Rate limited. Try again later.',403:'Access denied.'}[res.status]
+  const reason=(await res.json().catch(()=>null))?.error?.message
+  throw Error('HTTP '+res.status+' · '+(hint||String(reason||'Request rejected').slice(0,220)))
+ }
+ const meta={};let buf='',done=false
+ function line(raw){
+  if(!raw.startsWith('data:'))return
+  let data=raw.slice(5).trim()
+  if(!data)return
+  if(data==='[DONE]'){done=true;return}
+  const x=JSON.parse(data),c=x.choices?.[0]
+  if(x.error||c?.finish_reason==='error')throw Error(String(x.error?.message||'Provider failed during streaming').slice(0,220))
+  if(typeof x.service_tier==='string')meta.tier=x.service_tier
+  if(x.usage){meta.cost=x.usage.cost;meta.tokens=x.usage.total_tokens}
+  if(c?.finish_reason)done=true
+  if(typeof c?.delta?.content==='string')delta(c.delta.content)
+ }
+ const reader=res.body.pipeThrough(new TextDecoderStream()).getReader()
+ try{
+  for(;;){
+   let chunk=await reader.read();if(chunk.done)break
+   let lines=(buf+chunk.value).split('\n');buf=lines.pop()
+   for(const l of lines)line(l)
+  }
+  line(buf)
+ }finally{reader.releaseLock()}
+ if(!done)throw Error('Stream interrupted')
+ return meta
+}
+if(typeof module!=='undefined')module.exports={completion,requestBody}
+</script><script>// Read metadata and the primary portrait only. No archive entries touch the filesystem.
+const decode=b=>new TextDecoder().decode(b)
+function unpackJSON(v){
+ let text=v.trim()
+ if(text.startsWith('{'))return JSON.parse(text)
+ return JSON.parse(decode(Uint8Array.from(atob(text),c=>c.charCodeAt(0))))
+}
+async function inflateLimited(bytes,format,limit){
+ let reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream(format)).getReader()
+ let pieces=[],size=0
+ for(;;){
+  let {value,done}=await reader.read()
+  if(done)break
+  if((size+=value.length)>limit){await reader.cancel();throw Error('Expanded card data is too large')}
+  pieces.push(value)
+ }
+ return new Uint8Array(await new Blob(pieces).arrayBuffer())
+}
+async function pngCard(b){
+ const dv=new DataView(b.buffer,b.byteOffset,b.byteLength)
+ if(dv.getUint32(0)!==0x89504e47||dv.getUint32(4)!==0x0d0a1a0a)throw Error('Invalid PNG')
+ let fallback
+ for(let i=8;i+12<=b.length;){
+  let len=dv.getUint32(i),type=decode(b.subarray(i+4,i+8))
+  if(i+12+len>b.length)throw Error('Truncated PNG')
+  let data=b.subarray(i+8,i+8+len);i+=12+len
+  if(!['tEXt','iTXt','zTXt'].includes(type))continue
+  let cut=data.indexOf(0);if(cut<1||cut>8)continue
+  let tag=decode(data.subarray(0,cut)).toLowerCase()
+  if(tag!=='ccv3'&&tag!=='chara')continue
+  if(len>12000000)throw Error('PNG metadata exceeds 12 MB')
+  let pos=cut+1,compressed=type==='zTXt'
+  if(type==='iTXt'){
+   compressed=!!data[pos];pos+=2
+   for(let j=0;j<2;j++){pos=data.indexOf(0,pos)+1;if(!pos)throw Error('Invalid iTXt')}
+  }else if(compressed)pos++
+  let raw=data.subarray(pos)
+  if(compressed)raw=await inflateLimited(raw,'deflate',12000000)
+  if(tag==='ccv3')return unpackJSON(decode(raw))
+  fallback=raw
+ }
+ if(fallback)return unpackJSON(decode(fallback))
+ throw Error('No ccv3 or chara metadata. Use the original exported PNG.')
+}
+async function charx(b){
+ const dv=new DataView(b.buffer,b.byteOffset,b.byteLength),u=i=>dv.getUint32(i,true),h=i=>dv.getUint16(i,true)
+ let end=b.length-22
+ while(end>=0&&end>=b.length-65557&&u(end)!==0x06054b50)end--
+ if(end<0||end<b.length-65557||h(end+10)>4096||h(end+4)!==0)throw Error('Expected a single CHARX ZIP with up to 4096 entries')
+ const shift=end-u(end+12)-u(end+16),files=new Map()
+ let offset=u(end+16)+shift
+ for(let n=0;n<h(end+10);n++){
+  if(u(offset)!==0x02014b50)throw Error('Invalid CHARX directory')
+  let i=offset
+  offset+=46+h(i+28)+h(i+30)+h(i+32)
+  let name=decode(b.subarray(i+46,i+46+h(i+28))).replace(/^\.\//,'')
+  if(name.includes('..')||files.has(name))continue
+  files.set(name,async limit=>{
+   let local=u(i+42)+shift,len=u(i+20),size=u(i+24),mode=h(i+10)
+   if((h(i+8)&1)||size>limit||u(local)!==0x04034b50||![0,8].includes(mode))throw Error('Encrypted, oversized or unsupported entry')
+   let start=local+30+h(local+26)+h(local+28)
+   if(start+len>b.length||(!mode&&len!==size))throw Error('Corrupt entry')
+   let data=b.subarray(start,start+len)
+   if(mode===8)data=await inflateLimited(data,'deflate-raw',limit)
+   if(data.length!==size)throw Error('Incomplete entry')
+   return data
+  })
+ }
+ if(!files.has('card.json'))throw Error('CHARX needs card.json')
+ let raw=JSON.parse(decode(await files.get('card.json')(8000000)))
+ const assets=raw.data?.assets||[]
+ let icon=assets.find(x=>x.type==='icon'&&x.name==='main')||assets.find(x=>x.type==='icon')
+ const path=String(icon?.uri||'').replace(/^embedd?ed:\/+/, '')
+ let pick=files.has(path)?path:[...files.keys()].find(x=>/(^|\/)icon[s]?\/.*\.(png|jpe?g|webp|gif|avif)$/i.test(x))
+ return {raw,image:pick?await files.get(pick)(16000000):null}
+}
+async function thumbnail(bytes){
+ let bitmap=await createImageBitmap(new Blob([bytes]),{resizeWidth:360,resizeQuality:'high'})
+ try{
+  let canvas=document.createElement('canvas')
+  canvas.width=360;canvas.height=Math.min(900,bitmap.height)
+  canvas.getContext('2d').drawImage(bitmap,0,0,360,canvas.height)
+  return canvas.toDataURL('image/webp',.89)
+ }finally{bitmap.close()}
+}
+async function importFile(file){
+ if(file.size>80e6)throw Error('File over 80 MB')
+ let b=new Uint8Array(await file.arrayBuffer()),raw,image
+ if(b[0]===137){raw=await pngCard(b);image=b}
+ else if(b[0]===80||b[0]===255||/\.charx$/i.test(file.name)){({raw,image}=await charx(b))}
+ else raw=JSON.parse(decode(b))
+ let cards=parseCards(raw)
+ if(!cards.length)throw Error('No supported character data')
+ if(image)cards[0].image=await thumbnail(image).catch(()=>'')
+ return cards
+}
+if(typeof module!=='undefined')module.exports={pngCard,charx}
+</script><script>// Credentials are deliberately separate from all persisted state.
+let sessionKey='',catalog=[],catalogStatus='',modelList=[],modelTab='Browse',filterText='',controller=null
+const getPrefs=()=>s.settings.presets||[]
+const modelPrice=n=>n==null||Number(n)<0?'—':'$'+Number((n*1e6).toFixed(5))
+const checkBox=(id,title,on)=>'<label><input type="checkbox" id="'+id+'" '+(on?'checked':'')+'> '+title+'</label>'
+function dbRequest(value){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('reverie-workspace',1)
+  req.onupgradeneeded=()=>req.result.createObjectStore('stories')
+  req.onerror=()=>reject(req.error)
+  req.onsuccess=()=>{
+   const db=req.result,tx=db.transaction('stories',value?'readwrite':'readonly'),table=tx.objectStore('stories')
+   const op=value?table.put(value,'main'):table.get('main')
+   tx.oncomplete=()=>{db.close();resolve(op.result)}
+   tx.onabort=()=>{db.close();reject(tx.error)}
+  }
+ })
+}
+function labelModel(p){
+ return p.provider==='OpenRouter'&&p.model?p.model.split('/').pop()+(p.flex?' · Flex':''):'Choose model'
+}
+function connect(){
+ modal('OpenRouter',btn('models',icon('back')+' Models','plain')+
+ '<p>Requests go directly to OpenRouter. Your key stays in this tab’s memory until you reload, close or disconnect. Chats and cards stay in this browser. Selected context goes to your provider.</p>'+
+ '<a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">Create a key with a spending limit ↗</a>'+
+ '<label>OpenRouter API key<input id="secret" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-…"></label>'+
+ btn('connectKey','Use key for this session','wide primary')+(sessionKey?btn('forgetKey','Disconnect'):''))
+}
+async function loadCatalog(){
+ if(catalogStatus==='Loading models…')return
+ catalogStatus='Loading models…';drawModels()
+ try{
+  let r=await fetch(OR+'models',{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)})
+  if(!r.ok)throw Error()
+  const items=(await r.json()).data.filter(x=>typeof x.id==='string'&&(!x.architecture?.output_modalities||x.architecture.output_modalities.includes('text')))
+  if(!items.length)throw Error()
+  catalog=items;catalogStatus=''
+ }catch{catalogStatus='Catalog unavailable. Refresh or enter a model ID manually.'}
+ drawModels()
+}
+function models(){
+ let p=s.settings
+ modal('AI models','<div class="modelHead"><small>OPENROUTER</small><strong>'+esc(p.provider==='OpenRouter'&&p.model?p.model:'No model selected')+'</strong>'+
+ (local?btn('connect',sessionKey?'Key loaded · Manage':'Connect OpenRouter',sessionKey?'wide':'wide primary'):'<small>Uses OPENROUTER_API_KEY on your server</small>')+
+ '<div class="row">'+btn('custom','+ Model','')+btn('settings','Settings','')+btn('refresh','Refresh','')+'</div></div>'+
+ '<div class="row" id="tabs"></div><input type="search" id="modelQuery" placeholder="Search models or providers" value="'+esc(filterText)+'"><div id="modelRows"></div>')
+ $('modelQuery').oninput=e=>{filterText=e.target.value;drawModels()}
+ drawModels()
+ if(!catalog.length)void loadCatalog()
+}
+function drawModels(){
+ if(!$('modelRows'))return
+ $('tabs').innerHTML=['Browse','My models','★ Saved'].map((t,i)=>btn('tab:'+i,t,modelTab===t?'selected':'')).join('')
+ const p=s.settings,all=new Map(catalog.map(x=>[x.id,x]))
+ for(let pref of getPrefs())if(!all.has(pref.model))all.set(pref.model,{id:pref.model})
+ let q=filterText.trim().toLowerCase()
+ modelList=[...all.values()].filter(x=>(modelTab==='Browse'||getPrefs().some(y=>y.model===x.id&&(modelTab==='My models'||y.star)))&&(x.id+' '+(x.name||'')).toLowerCase().includes(q))
+ const html=modelList.map((x,i)=>{
+  let pref=getPrefs().find(y=>y.model===x.id),active=p.provider==='OpenRouter'&&p.model===x.id
+  return '<div class="modelRow '+(active?'picked':'')+'">'+btn('model:'+i,'<span><b>'+(active?'✓ ':'')+esc(x.name||x.id)+'</b><small>'+esc(x.id)+'</small><small class="gold">'+(pref?.flex?'Flex requested · ':'')+(x.context_length?esc(Number(x.context_length).toLocaleString())+' ctx · ':'')+modelPrice(x.pricing?.prompt)+' / '+modelPrice(x.pricing?.completion)+'</small></span>','plain')+btn('star:'+i,pref?.star?'★':'☆','plain star')+'</div>'
+ }).join('')
+ $('modelRows').innerHTML='<small class="caption">'+esc(catalogStatus||modelList.length+' models · In / out per 1M tokens · base rates')+'</small>'+ (html||'<p>Choose a model in Browse or add its ID above.</p>')
+}
+function preset(x){
+ let model=x?.id||'',p=getPrefs().find(y=>y.model===model)||{...defaultSettings,model,track:false}
+ if(model&&s.settings.provider==='OpenRouter'&&s.settings.model===model)p=s.settings
+ modal('Model settings',btn('models',icon('back')+' All models','plain')+
+ (x?.name?'<div class="box"><b>'+esc(x.name)+'</b><small>'+esc(x.context_length||'Unknown')+' context · '+modelPrice(x.pricing?.prompt)+' input / '+modelPrice(x.pricing?.completion)+' output per million</small><details><summary>Model details</summary><p>'+esc(x.description)+'</p><small>'+esc(x.supported_parameters?.join(', '))+'</small></details></div>':'')+
+ inp('OpenRouter model ID','model',model)+checkBox('flex','Request Flex processing',p.flex)+
+ '<small>Requests service_tier = flex. Availability and price depend on the endpoint. No automatic retry at standard rates.</small>'+
+ '<div class="row">'+inp('Temperature','temp',p.temp,'number')+inp('Top P','top',p.top,'number')+'</div>'+
+ '<div class="row">'+inp('Max reply tokens','max',p.max,'number')+inp('Repetition penalty','repeat',p.repeat,'number')+'</div>'+
+ '<label>Reasoning effort'+select('think',['Default','none','minimal','low','medium','high','xhigh'],p.think)+'</label>'+
+ '<small>Blank values use provider defaults. Supported parameters vary by model.</small>'+
+ inp('Input budget · approximate tokens','limit',p.limit,'number')+
+ checkBox('track','Update profiles after replies',p.track)+
+ '<small>One extra paid request per reply. A different tracker uses its own saved Flex setting.</small>'+
+ inp('Profile model ID · blank uses chat model','aux',p.aux)+
+ area('Writing instructions','instructions',p.instructions,6)+area('Avoid and flag · one phrase per line','ban',p.ban)+
+ btn('use','Save & use model','wide primary'))
+ if(model)$('model').readOnly=true
+}
+function setPreset(){
+ const read=id=>$(id).value.trim()
+ function num(id,min,max,integer=false){
+  if(!read(id)&&id!=='limit')return null
+  const x=Number(read(id))
+  if(!Number.isFinite(x)||x<min||x>max||(integer&&!Number.isInteger(x)))throw Error(id+' must be between '+min+' and '+max)
+  return x
+ }
+ let model=read('model')
+ if(!model||/\s/.test(model))throw Error('Enter an exact OpenRouter model ID')
+ let prefs=getPrefs(),old=prefs.find(x=>x.model===model)
+ const next={provider:'OpenRouter',model,star:!!old?.star,temp:num('temp',0,2),top:num('top',0,1),repeat:num('repeat',0,2),limit:num('limit',256,5000000,true),max:num('max',1,1000000,true),think:read('think'),flex:$('flex').checked,track:$('track').checked,aux:read('aux'),instructions:read('instructions'),ban:read('ban')}
+ s.settings={...next,presets:[next,...prefs.filter(x=>x.model!==model)]}
+}
+function gallery(){
+ modal('Characters',btn('import','＋ Import PNG, CharX or JSON','wide primary')+
+ '<input id="cardQuery" type="search" placeholder="Search names, tags or creators"><div id="cardRows"></div>')
+ const draw=()=>{
+  let q=$('cardQuery').value.toLowerCase()
+  $('cardRows').innerHTML=s.cards.map((c,i)=>{
+   let d=c.raw.data||c.raw,tags=Array.isArray(d.tags)?d.tags:[]
+   if(!(c.name+' '+tags.join(' ')+' '+(d.creator||'')).toLowerCase().includes(q))return ''
+   return btn('choose:'+i,portrait(c)+'<span><b>'+esc(c.name)+'</b><small>'+c.greetings.length+' greetings · '+s.chats.filter(a=>a.card===c.id).length+' stories</small><span class="snippet">'+esc(d.creator_notes||d.description||c.fields.Personality)+'</span><small class="gold">'+esc(tags.slice(0,4).join(' · '))+'</small></span>','wide cardRow')
+  }).reverse().join('')||'<p>No matches.</p>'
+ }
+ $('cardQuery').oninput=draw;draw()
+}
+function importCards(){
+ imported=[]
+ modal('Import cards','<p>Select original V3 PNG, CharX or JSON files. The character text, greetings and main portrait will be imported. Other media and scripts stay inactive.</p><input type="file" id="json" multiple><div id="preview"></div>')
+ $('json').onchange=async e=>{
+  let list=[],errors=[],view=$('preview')
+  for(let f of e.target.files){
+   view.textContent='Reading '+f.name
+   try{list.push(...await importFile(f))}catch(err){errors.push(f.name+' · '+err.message)}
+  }
+  if(view!==$('preview'))return
+  imported=list
+  view.innerHTML=errors.map(err=>'<p class="warning">'+esc(err)+'</p>').join('')+(list.length?btn('commit','Import '+list.length+' cards','wide primary'):'')+
+  list.map(c=>'<div class="box">'+portrait(c,false,true)+'<b>'+esc(c.name)+'</b><small>'+c.greetings.length+' greetings</small><details><summary>Review fields</summary><pre>'+esc(JSON.stringify(c.fields,null,2))+'</pre></details></div>').join('')
+ }
+}
+async function liveChat(a,p){
+ controller=new AbortController()
+ $('send').disabled=false;$('send').innerHTML='■';$('send').ariaLabel='Stop'
+ let text='',saved=false
+ const ask=(messages,aux,delta)=>{
+  const body=requestBody(p,messages,aux?p.aux||p.model:p.model,aux)
+  return completion(OR+'chat/completions',sessionKey,body,delta,AbortSignal.any([controller.signal,AbortSignal.timeout(480000)]))
+ }
+ try{
+  showLive('',p.flex?'Waiting for Flex':'Waiting for OpenRouter')
+  const meta=await ask(prompt(a,p),false,token=>{text+=token;showLive(text,'Writing')})
+  if(!text.trim())throw Error('Empty reply. Check the output limit and reasoning settings.')
+  a.messages.push({role:'assistant',text:text.trim(),model:p.model,flex:p.flex,meta})
+  saved=true
+  await save()
+  if(p.track){
+   showLive(text,'Checking profile')
+   let json=''
+   await ask(tracker(a),true,t=>json+=t)
+   extract(a,JSON.parse(json.replace(/^```(?:json)?\s*|\s*```$/gi,'')))
+  }
+ }catch(err){
+  const reason=controller.signal.aborted?'Stopped.':String(err.message).replaceAll(sessionKey,'[redacted]')
+  s.warning=(saved?'Reply saved. Profile check incomplete. ':'No reply saved. Tap + to retry. ')+reason
+ }finally{
+  controller=null;busy=false;$('send').innerHTML=icon('send');$('send').ariaLabel='Send'
+  render();await save()
+ }
+}
+function messageMeta(m,i){
+ const parts=[m.model||(m.role==='user'?'You':i?'Sample':'Greeting')]
+ if(m.meta?.tier)parts.push(m.meta.tier)
+ else if(m.flex)parts.push('Flex requested · unconfirmed')
+ if(Number.isFinite(m.meta?.cost))parts.push('$'+m.meta.cost.toFixed(5))
+ if(Number.isFinite(m.meta?.tokens))parts.push(m.meta.tokens+' tokens')
+ return esc(parts.join(' · '))
+}
 </script><script>const memory=new Map()
 const store=(()=>{try{localStorage.getItem('check');return localStorage}catch{return {getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)}}})()
 const $=id=>document.getElementById(id),dlg=$('panel'),draft=$('draft'),log=$('log')
@@ -120,7 +430,7 @@ async function api(path,data){
  let x=await r.json();if(!r.ok)throw Error(x);return x
 }
 async function save(generate=false){
- if(local){store.setItem('reverie-v1',JSON.stringify(s));return}
+ if(local){await dbRequest(s);return}
  s.rev=await api(generate?'generate':'save',s)
 }
 function modal(title,html){
@@ -129,6 +439,8 @@ function modal(title,html){
  dlg.scrollTop=0
 }
 function portrait(a,user=false,mini=false){
+ const src=!user&&(a.image||s.cards.find(c=>c.id===a.card)?.image)
+ if(src&&/^data:image\/(webp|png|jpeg);base64,/.test(src))return '<img loading="lazy" class="portrait '+(mini?'mini':'')+'" alt="" src="'+esc(src)+'">'
  return '<span class="portrait initial '+(mini?'mini':'')+'">'+esc((user?a.persona:a.name)[0])+'</span>'
 }
 const color=t=>esc(t).replace(/(?:&quot;[^\n]*?&quot;|“[^\n]*?”)/g,'<span class="speech">$&</span>')
@@ -136,9 +448,11 @@ function render(bottom=true){
  let a=active(),p=s.settings
  $('top').innerHTML='<button aria-label="Chats" data-act="chats">'+icon('menu')+'</button>'+btn('board',portrait(a,false,true)+'<span>'+esc(a.name)+'<small>'+esc(a.title)+'</small></span>','identity')+'<button aria-label="Living profile" data-act="board">'+icon('board')+(a.pending.length||'')+'</button><button aria-label="Settings" data-act="settings">'+icon('settings')+'</button>'
  let y=log.scrollTop
- log.innerHTML='<div class="divider">'+esc(a.messages.length+' messages · '+(store instanceof Storage?'':'Temporary · ')+p.provider+(local?' preview':''))+'</div>'+a.messages.map((m,i)=>{
+ $('composer').parentElement.querySelector('.quick')?.remove()
+ $('composer').insertAdjacentHTML('beforebegin','<div class="quick">'+btn('new','Characters','plain')+btn('models',esc(p.provider==='OpenRouter'?labelModel(p):p.provider+' · Models'),'plain')+'</div>')
+ log.innerHTML='<div class="divider">'+esc(a.messages.length+' messages · '+p.provider)+'</div>'+a.messages.map((m,i)=>{
  let user=m.role==='user',bad=!user&&p.ban.split('\n').filter(x=>x.trim()&&m.text.toLowerCase().includes(x.trim().toLowerCase()))
- return '<article class="'+m.role+'" id="m'+i+'">'+portrait(a,user)+'<div class="by"><b>'+esc(user?a.persona:a.name.split(' ')[0])+'</b><small>#'+(i+1)+'</small><button aria-label="Message '+(i+1)+' actions" data-act="message:'+i+'">'+icon('more')+'</button></div><small class="meta">'+esc(m.model||(user?'You':i?'Sample':'Greeting'))+'</small><div class="prose">'+color(m.text)+'</div>'+(bad.length?'<small class="warning">Style flag · '+esc(bad.join(', '))+'</small>':'')+'</article>'
+ return '<article class="'+m.role+'" id="m'+i+'">'+portrait(a,user)+'<div class="by"><b>'+esc(user?a.persona:a.name.split(' ')[0])+'</b><small>#'+(i+1)+'</small><button aria-label="Message '+(i+1)+' actions" data-act="message:'+i+'">'+icon('more')+'</button></div><small class="meta">'+messageMeta(m,i)+'</small><div class="prose">'+color(m.text)+'</div>'+(bad.length?'<small class="warning">Style flag · '+esc(bad.join(', '))+'</small>':'')+'</article>'
  }).join('')+'<div id="live" class="prose"></div>'
  draft.value=store.getItem('draft-'+a.id)??a.draft
  resize();log.scrollTop=bottom?log.scrollHeight:y
@@ -150,7 +464,14 @@ draft.oninput=()=>{resize();store.setItem('draft-'+active().id,draft.value)}
 $('send').innerHTML=icon('send');$('send').dataset.act='send'
 $('more').innerHTML=icon('plus');$('more').dataset.act='tools'
 async function sync(){
- if(local)s=JSON.parse(store.getItem('reverie-v1'))||seed()
+ if(local){
+  s=await dbRequest()||JSON.parse(store.getItem('reverie-v1'))||seed()
+  if(!s.pagesVersion){
+   s.settings={...s.settings,provider:'OpenRouter',model:'',track:false}
+   s.pagesVersion=2
+   await dbRequest(s)
+  }
+ }
  else{
  const x=await api('state');s=x.state
  if(x.job){busy=true;render();return poll()}
@@ -174,6 +495,7 @@ async function generate(){
  let a=active();busy=true;dlg.close();s.warning='';render()
  await save(true);store.removeItem('draft-'+a.id)
  if(!local)return poll()
+ if(s.settings.provider==='OpenRouter')return liveChat(a,s.settings)
  let d=demo(a),out=''
  for(let w of d.text.split(' ')){out+=w+' ';showLive(out,'Sample reply');await new Promise(r=>setTimeout(r,45))}
  a.messages.push({role:'assistant',text:d.text,model:'Demo'})
@@ -195,11 +517,21 @@ function profileHistory(review=false){
 }
 function settings(){
  let p=s.settings
- modal('Generation','<label>Connection'+select('provider',local?['Demo']:['Demo','Gemini','OpenRouter','Custom'],p.provider)+'</label><div class="box"><b>Demo mode</b><p>Scripted replies only. Try sending <em>Hanna moved to Boulder.</em> , <em>Hanna now works at Acme.</em> or <em>One day later.</em> Then open her profile.</p>'+ (local?'Live models require the server edition.':'Live providers use server keys. Use the exact provider model ID.')+'</div>'+
- inp('Narrative model','model',p.model)+inp('Profile model · blank uses narrative model','aux',p.aux)+'<label><input type="checkbox" id="track" '+(p.track?'checked':'')+'> Update profiles after replies</label><small>Live mode uses one extra model request per reply when enabled.</small>'+inp('Temperature · 0–2','temp',p.temp,'number')+inp('Input budget · estimated tokens','limit',p.limit,'number')+area('Writing instructions','instructions',p.instructions,6)+area('Avoid and flag · one phrase per line','ban',p.ban)+btn('saveSettings','Save settings','wide primary'))
+ modal('Settings',btn('models','OpenRouter · Explore models','wide primary')+
+ (local?btn('connect',sessionKey?'Manage session key':'Connect OpenRouter'):'')+
+ (p.provider==='OpenRouter'&&p.model?btn('activeModel','Edit '+esc(p.model)):'')+
+ btn('new','Character explorer')+btn('tools','Story & persona')+
+ (!local?btn('other','Other server connections'):''))
+}
+function other(){
+ let p=s.settings
+ modal('Server connections','<label>Provider'+select('provider',['Gemini','Custom','Demo'],p.provider)+'</label>'+
+ inp('Model ID','model','')+inp('Profile model','aux','')+checkBox('track','Update profiles',false)+
+ inp('Temperature','temp',.9,'number')+inp('Input budget','limit',p.limit,'number')+
+ area('Writing instructions','instructions',p.instructions)+area('Avoid and flag','ban',p.ban)+btn('saveSettings','Use connection','wide primary'))
 }
 function chats(){
- modal('Reverie',btn('import','Import character JSON','wide primary')+btn('new','Start a story')+'<h3>Conversations</h3>'+s.chats.map((a,i)=>btn('switch:'+i,portrait(a,false,true)+'<span>'+esc(a.name)+'<small>'+esc(a.title)+' · '+a.messages.length+' messages</small></span>','wide '+(a===active()?'active':''))).join('')+btn('export','Export workspace JSON'))
+ modal('Reverie',btn('new','Characters · '+s.cards.length,'wide primary')+btn('import','Import cards')+btn('models','AI models')+'<h3>Conversations</h3>'+s.chats.map((a,i)=>btn('switch:'+i,portrait(a,false,true)+'<span>'+esc(a.name)+'<small>'+esc(a.title)+' · '+a.messages.length+' messages</small></span>','wide '+(a===active()?'active':''))).join('')+btn('export','Export workspace JSON'))
 }
 function toolsPanel(){
  let a=active()
@@ -209,7 +541,34 @@ async function action(cmd){
  let [op,num]=cmd.split(':'),i=Number(num),a=active(),p=s.settings,v=k=>$(k).value.trim()
  if(op==='close')return dlg.close()
  if(busy)return toast('Finishing the current reply…')
+ if(['send','retry','regen'].includes(op)&&p.provider==='OpenRouter'){
+  if(!p.model)return models()
+  if(local&&!sessionKey)return connect()
+ }
  switch(op){
+ case 'other':return other()
+ case 'models':return models()
+ case 'connect':return connect()
+ case 'connectKey':{
+  if(!v('secret')||/\s/.test(v('secret')))throw Error('Enter your OpenRouter API key.')
+  sessionKey=v('secret');$('secret').value=''
+  if(p.model){dlg.close();return toast('Key loaded for this tab')}
+  return models()}
+ case 'forgetKey':sessionKey='';return models()
+ case 'tab':modelTab=['Browse','My models','★ Saved'][i];return drawModels()
+ case 'refresh':return void loadCatalog()
+ case 'custom':return preset()
+ case 'activeModel':return preset(catalog.find(x=>x.id===p.model)||{id:p.model})
+ case 'model':return preset(modelList[i])
+ case 'star':{
+  let id=modelList[i].id
+  let prefs=p.presets??=[],item=prefs.find(x=>x.model===id)
+  if(!item){item={...defaultSettings,provider:'OpenRouter',model:id,track:false};prefs.push(item)}
+  item.star=!item.star;await save();return drawModels()}
+ case 'use':setPreset();await save();render(false)
+ if(local&&!sessionKey)return connect()
+ dlg.close();return toast('Model ready')
+
  case 'board':return board()
  case 'history':return profileHistory()
  case 'review':return profileHistory(true)
@@ -232,6 +591,7 @@ async function action(cmd){
  await save();render(false);if(k){board();dlg.scrollTop=dlg.scrollHeight;return}dlg.close();return toast('Profile saved')}
  case 'saveStory':for(let k of ['persona','bio','title','summary'])a[k]=v(k);break
  case 'saveSettings':
+ if(local)return
  if(!v('temp')||+v('temp')<0||+v('temp')>2||!(+v('limit')>=256)||(!v('model')&&v('provider')!=='Demo'))throw Error('Check model, temperature and budget.')
  for(let k of ['provider','model','aux','instructions','ban'])p[k]=v(k)
  p.limit=+v('limit');p.temp=+v('temp');p.track=$('track').checked;break
@@ -240,20 +600,17 @@ async function action(cmd){
  let m=prompt(b,p)
  return modal('Next prompt','<small>Includes unsent draft. '+(m.length-1)+' recent messages · ~'+Math.ceil(m.reduce((sum,x)=>sum+x.content.length,0)/3)+' tokens by character estimate</small>'+m.map(x=>'<h3>'+x.role+'</h3><pre>'+esc(x.content)+'</pre>').join(''))}
  case 'switch':s.active=s.chats[i].id;break
- case 'new':return modal('Choose a character',s.cards.map((c,j)=>btn('choose:'+j,portrait(c,false,true)+esc(c.name))).join(''))
+ case 'new':return gallery()
  case 'choose':{
  let c=s.cards[i]
- return modal(esc(c.name),inp('Your name','who',a.persona)+'<h3>Choose greeting</h3>'+(c.greetings.length?c.greetings:['Start without greeting']).map((g,j)=>btn('start:'+i+':'+j,esc(g))).join(''))}
+ return modal(esc(c.name),btn('new',icon('back')+' Characters','plain')+'<details><summary>Character details</summary><pre>'+esc(JSON.stringify(c.fields,null,2))+'</pre></details>'+s.chats.map((story,j)=>story.card===c.id?btn('switch:'+j,'Resume · '+esc(story.title)+' · '+story.messages.length+' messages'):'').join('')+inp('Your name','who',a.persona)+'<h3>Choose greeting</h3>'+(c.greetings.length?c.greetings:['Start without greeting']).map((g,j)=>btn('start:'+i+':'+j,'<span><small>Start story · '+(j+1)+'</small>'+esc(g)+'</span>')).join(''))}
  case 'start':{let b=chat(s.cards[i],Number(cmd.split(':')[2]),v('who')||'Dustin');s.chats.unshift(b);s.active=b.id;break}
- case 'import':
- modal('Import characters','<p>Choose a JSON card, array or characters export. Original records are preserved. Check the mapped fields before importing.</p><input type="file" id="json" accept=".json,application/json"><div id="preview"></div>')
- $('json').onchange=async e=>{
- try{
- imported=parseCards(JSON.parse(await e.target.files[0].text()))
- $('preview').innerHTML=imported.length?btn('commit','Import '+imported.length+' cards','wide primary')+imported.map(c=>'<details><summary>'+esc(c.name)+' · '+c.greetings.length+' greetings</summary><pre>'+esc(JSON.stringify(c.fields,null,2))+'</pre></details>').join(''):'No compatible cards found. No changes made.'
- }catch{$('preview').textContent='Could not read this export.'}}
- return
- case 'commit':s.cards.push(...imported);imported=[];await save();return action('new')
+ case 'import':return importCards()
+ case 'commit':{
+  let prev=s.cards.length
+  s.cards.push(...imported)
+  try{await save()}catch(e){s.cards.length=prev;throw e}
+  imported=[];return gallery()}
  case 'export':{
  let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));link.download='Reverie-backup.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);return}
  case 'message':return modal('Message #'+(i+1),'<small>Changes create a fork and keep the original story.</small>'+btn('branch:'+i,'Branch here')+(a.messages[i].role==='assistant'&&i>0?btn('regen:'+i,'Reroll on new branch'):'')+btn('cut:'+i,'Remove this and later turns')+area('Edit and fork here','edit',a.messages[i].text,7)+btn('edit:'+i,'Save edited branch','wide primary'))
@@ -269,6 +626,7 @@ async function action(cmd){
 }
 document.onclick=async e=>{
  let cmd=e.target.closest('[data-act]')?.dataset.act
+ if(cmd==='send'&&controller)return controller.abort()
  if(!cmd||saving)return
  saving=true
  try{await action(cmd)}
@@ -279,5 +637,6 @@ document.onclick=async e=>{
  else toast(err.message)
  }finally{saving=false}
 }
-sync().catch(e=>toast(e.message))
+dlg.addEventListener('close',()=>{if($('secret'))$('secret').value=''})
+sync().catch(e=>{$('status').hidden=false;$('status').textContent='Could not open workspace. '+e.message})
 </script></body></html>

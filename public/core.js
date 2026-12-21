@@ -8,7 +8,7 @@ function card(raw){
  if(typeof d.name!=='string'||!d.name.trim())return
  const greetings=[d.first_mes,d.firstMessage,d.greeting,...[d.greetings,d.alternate_greetings,d.alternateGreetings].filter(Array.isArray).flat()].map(x=>typeof x==='string'?x:x?.content||x?.message||x?.text).filter(x=>typeof x==='string'&&x.trim())
  const fields={...base}
- for(let [k,v] of Object.entries({Description:d.description,Personality:d.personality,Scenario:d.scenario,Instructions:d.system_prompt,Examples:d.mes_example,Occupation:d.occupation,Residence:d.residence}))if(typeof v==='string')fields[k]=v
+ for(let [k,v] of Object.entries({Description:d.description,Personality:d.personality,Scenario:d.scenario,Instructions:d.system_prompt,Examples:d.mes_example,'After history':d.post_history_instructions,Occupation:d.occupation,Residence:d.residence}))if(typeof v==='string')fields[k]=v
  if(!greetings.length&&!Object.values(fields).some(Boolean))return
  return {id:uid(),name:d.name,fields,greetings:[...new Set(greetings)],raw}
 }
@@ -18,7 +18,7 @@ function parseCards(data){
 }
 function chat(c,i=0,persona='Dustin'){
  let greet=c.greetings[i]?.replaceAll('{{char}}',c.name).replaceAll('{{user}}',persona)
- return {id:uid(),card:c.id,name:c.name,persona,bio:'',title:'New story',art:c.art||'',fields:copy(c.fields),policy:Object.fromEntries(Object.keys(c.fields).map(k=>[k,['Description','Personality','Instructions','Examples','Scenario','Romantic history'].includes(k)?'Review':'Auto'])),events:[],pending:[],messages:greet?[{role:'assistant',text:greet}]:[],summary:'',draft:''}
+ return {id:uid(),card:c.id,name:c.name,persona,bio:'',title:'New story',art:c.art||'',fields:copy(c.fields),policy:Object.fromEntries(Object.keys(c.fields).map(k=>[k,['Description','Personality','Instructions','Examples','After history','Scenario','Romantic history'].includes(k)?'Review':'Auto'])),events:[],pending:[],messages:greet?[{role:'assistant',text:greet}]:[],summary:'',draft:''}
 }
 function seed(){
  let c=card({name:'Hanna Grouse',occupation:'Little Caesars crew member',personality:'Dry, sharp-tongued, private. Enjoys drawing. Affection doesn’t erase her irritation.',first_mes:'Hanna turned the receipt over and drew a tiny, impressively pissed-off pizza on the back.\n\n“Tell me again what you actually do for a living.”'})
@@ -66,7 +66,7 @@ function fork(s,n){
  s.chats.unshift(a);s.active=a.id;return a
 }
 function prompt(a,p){
- const facts=Object.entries(a.fields).filter(([k,v])=>v).map(([k,v])=>k+' = '+v).join('\n')
+ const facts=Object.entries(a.fields).filter(([k,v])=>v).map(([k,v])=>k+' = '+v.replaceAll(/{{char}}/gi,()=>a.name).replaceAll(/{{user}}/gi,()=>a.persona)).join('\n')
  const sys=[p.instructions,'Character: '+a.name,'Player: '+a.persona+' '+a.bio,'Current fields override stale description and history. Use details only when relevant.\n'+facts,days(a.fields)!=null?'Calendar days since meeting: '+days(a.fields):'',a.summary&&'Earlier events: '+a.summary,p.ban&&'Avoid these phrases and close variations:\n'+p.ban].filter(Boolean).join('\n\n')
  let left=p.limit*3-sys.length,tail=[]
  for(let m of [...a.messages].reverse()){

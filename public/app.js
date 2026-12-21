@@ -17,7 +17,7 @@ async function api(path,data){
  let x=await r.json();if(!r.ok)throw Error(x);return x
 }
 async function save(generate=false){
- if(local){store.setItem('reverie-v1',JSON.stringify(s));return}
+ if(local){await dbRequest(s);return}
  s.rev=await api(generate?'generate':'save',s)
 }
 function modal(title,html){
@@ -26,6 +26,8 @@ function modal(title,html){
  dlg.scrollTop=0
 }
 function portrait(a,user=false,mini=false){
+ const src=!user&&(a.image||s.cards.find(c=>c.id===a.card)?.image)
+ if(src&&/^data:image\/(webp|png|jpeg);base64,/.test(src))return '<img loading="lazy" class="portrait '+(mini?'mini':'')+'" alt="" src="'+esc(src)+'">'
  return '<span class="portrait initial '+(mini?'mini':'')+'">'+esc((user?a.persona:a.name)[0])+'</span>'
 }
 const color=t=>esc(t).replace(/(?:&quot;[^\n]*?&quot;|“[^\n]*?”)/g,'<span class="speech">$&</span>')
@@ -33,9 +35,11 @@ function render(bottom=true){
  let a=active(),p=s.settings
  $('top').innerHTML='<button aria-label="Chats" data-act="chats">'+icon('menu')+'</button>'+btn('board',portrait(a,false,true)+'<span>'+esc(a.name)+'<small>'+esc(a.title)+'</small></span>','identity')+'<button aria-label="Living profile" data-act="board">'+icon('board')+(a.pending.length||'')+'</button><button aria-label="Settings" data-act="settings">'+icon('settings')+'</button>'
  let y=log.scrollTop
- log.innerHTML='<div class="divider">'+esc(a.messages.length+' messages · '+(store instanceof Storage?'':'Temporary · ')+p.provider+(local?' preview':''))+'</div>'+a.messages.map((m,i)=>{
+ $('composer').parentElement.querySelector('.quick')?.remove()
+ $('composer').insertAdjacentHTML('beforebegin','<div class="quick">'+btn('new','Characters','plain')+btn('models',esc(p.provider==='OpenRouter'?labelModel(p):p.provider+' · Models'),'plain')+'</div>')
+ log.innerHTML='<div class="divider">'+esc(a.messages.length+' messages · '+p.provider)+'</div>'+a.messages.map((m,i)=>{
  let user=m.role==='user',bad=!user&&p.ban.split('\n').filter(x=>x.trim()&&m.text.toLowerCase().includes(x.trim().toLowerCase()))
- return '<article class="'+m.role+'" id="m'+i+'">'+portrait(a,user)+'<div class="by"><b>'+esc(user?a.persona:a.name.split(' ')[0])+'</b><small>#'+(i+1)+'</small><button aria-label="Message '+(i+1)+' actions" data-act="message:'+i+'">'+icon('more')+'</button></div><small class="meta">'+esc(m.model||(user?'You':i?'Sample':'Greeting'))+'</small><div class="prose">'+color(m.text)+'</div>'+(bad.length?'<small class="warning">Style flag · '+esc(bad.join(', '))+'</small>':'')+'</article>'
+ return '<article class="'+m.role+'" id="m'+i+'">'+portrait(a,user)+'<div class="by"><b>'+esc(user?a.persona:a.name.split(' ')[0])+'</b><small>#'+(i+1)+'</small><button aria-label="Message '+(i+1)+' actions" data-act="message:'+i+'">'+icon('more')+'</button></div><small class="meta">'+messageMeta(m,i)+'</small><div class="prose">'+color(m.text)+'</div>'+(bad.length?'<small class="warning">Style flag · '+esc(bad.join(', '))+'</small>':'')+'</article>'
  }).join('')+'<div id="live" class="prose"></div>'
  draft.value=store.getItem('draft-'+a.id)??a.draft
  resize();log.scrollTop=bottom?log.scrollHeight:y
@@ -47,7 +51,14 @@ draft.oninput=()=>{resize();store.setItem('draft-'+active().id,draft.value)}
 $('send').innerHTML=icon('send');$('send').dataset.act='send'
 $('more').innerHTML=icon('plus');$('more').dataset.act='tools'
 async function sync(){
- if(local)s=JSON.parse(store.getItem('reverie-v1'))||seed()
+ if(local){
+  s=await dbRequest()||JSON.parse(store.getItem('reverie-v1'))||seed()
+  if(!s.pagesVersion){
+   s.settings={...s.settings,provider:'OpenRouter',model:'',track:false}
+   s.pagesVersion=2
+   await dbRequest(s)
+  }
+ }
  else{
  const x=await api('state');s=x.state
  if(x.job){busy=true;render();return poll()}
@@ -71,6 +82,7 @@ async function generate(){
  let a=active();busy=true;dlg.close();s.warning='';render()
  await save(true);store.removeItem('draft-'+a.id)
  if(!local)return poll()
+ if(s.settings.provider==='OpenRouter')return liveChat(a,s.settings)
  let d=demo(a),out=''
  for(let w of d.text.split(' ')){out+=w+' ';showLive(out,'Sample reply');await new Promise(r=>setTimeout(r,45))}
  a.messages.push({role:'assistant',text:d.text,model:'Demo'})
@@ -92,11 +104,21 @@ function profileHistory(review=false){
 }
 function settings(){
  let p=s.settings
- modal('Generation','<label>Connection'+select('provider',local?['Demo']:['Demo','Gemini','OpenRouter','Custom'],p.provider)+'</label><div class="box"><b>Demo mode</b><p>Scripted replies only. Try sending <em>Hanna moved to Boulder.</em> , <em>Hanna now works at Acme.</em> or <em>One day later.</em> Then open her profile.</p>'+ (local?'Live models require the server edition.':'Live providers use server keys. Use the exact provider model ID.')+'</div>'+
- inp('Narrative model','model',p.model)+inp('Profile model · blank uses narrative model','aux',p.aux)+'<label><input type="checkbox" id="track" '+(p.track?'checked':'')+'> Update profiles after replies</label><small>Live mode uses one extra model request per reply when enabled.</small>'+inp('Temperature · 0–2','temp',p.temp,'number')+inp('Input budget · estimated tokens','limit',p.limit,'number')+area('Writing instructions','instructions',p.instructions,6)+area('Avoid and flag · one phrase per line','ban',p.ban)+btn('saveSettings','Save settings','wide primary'))
+ modal('Settings',btn('models','OpenRouter · Explore models','wide primary')+
+ (local?btn('connect',sessionKey?'Manage session key':'Connect OpenRouter'):'')+
+ (p.provider==='OpenRouter'&&p.model?btn('activeModel','Edit '+esc(p.model)):'')+
+ btn('new','Character explorer')+btn('tools','Story & persona')+
+ (!local?btn('other','Other server connections'):''))
+}
+function other(){
+ let p=s.settings
+ modal('Server connections','<label>Provider'+select('provider',['Gemini','Custom','Demo'],p.provider)+'</label>'+
+ inp('Model ID','model','')+inp('Profile model','aux','')+checkBox('track','Update profiles',false)+
+ inp('Temperature','temp',.9,'number')+inp('Input budget','limit',p.limit,'number')+
+ area('Writing instructions','instructions',p.instructions)+area('Avoid and flag','ban',p.ban)+btn('saveSettings','Use connection','wide primary'))
 }
 function chats(){
- modal('Reverie',btn('import','Import character JSON','wide primary')+btn('new','Start a story')+'<h3>Conversations</h3>'+s.chats.map((a,i)=>btn('switch:'+i,portrait(a,false,true)+'<span>'+esc(a.name)+'<small>'+esc(a.title)+' · '+a.messages.length+' messages</small></span>','wide '+(a===active()?'active':''))).join('')+btn('export','Export workspace JSON'))
+ modal('Reverie',btn('new','Characters · '+s.cards.length,'wide primary')+btn('import','Import cards')+btn('models','AI models')+'<h3>Conversations</h3>'+s.chats.map((a,i)=>btn('switch:'+i,portrait(a,false,true)+'<span>'+esc(a.name)+'<small>'+esc(a.title)+' · '+a.messages.length+' messages</small></span>','wide '+(a===active()?'active':''))).join('')+btn('export','Export workspace JSON'))
 }
 function toolsPanel(){
  let a=active()
@@ -106,7 +128,34 @@ async function action(cmd){
  let [op,num]=cmd.split(':'),i=Number(num),a=active(),p=s.settings,v=k=>$(k).value.trim()
  if(op==='close')return dlg.close()
  if(busy)return toast('Finishing the current reply…')
+ if(['send','retry','regen'].includes(op)&&p.provider==='OpenRouter'){
+  if(!p.model)return models()
+  if(local&&!sessionKey)return connect()
+ }
  switch(op){
+ case 'other':return other()
+ case 'models':return models()
+ case 'connect':return connect()
+ case 'connectKey':{
+  if(!v('secret')||/\s/.test(v('secret')))throw Error('Enter your OpenRouter API key.')
+  sessionKey=v('secret');$('secret').value=''
+  if(p.model){dlg.close();return toast('Key loaded for this tab')}
+  return models()}
+ case 'forgetKey':sessionKey='';return models()
+ case 'tab':modelTab=['Browse','My models','★ Saved'][i];return drawModels()
+ case 'refresh':return void loadCatalog()
+ case 'custom':return preset()
+ case 'activeModel':return preset(catalog.find(x=>x.id===p.model)||{id:p.model})
+ case 'model':return preset(modelList[i])
+ case 'star':{
+  let id=modelList[i].id
+  let prefs=p.presets??=[],item=prefs.find(x=>x.model===id)
+  if(!item){item={...defaultSettings,provider:'OpenRouter',model:id,track:false};prefs.push(item)}
+  item.star=!item.star;await save();return drawModels()}
+ case 'use':setPreset();await save();render(false)
+ if(local&&!sessionKey)return connect()
+ dlg.close();return toast('Model ready')
+
  case 'board':return board()
  case 'history':return profileHistory()
  case 'review':return profileHistory(true)
@@ -129,6 +178,7 @@ async function action(cmd){
  await save();render(false);if(k){board();dlg.scrollTop=dlg.scrollHeight;return}dlg.close();return toast('Profile saved')}
  case 'saveStory':for(let k of ['persona','bio','title','summary'])a[k]=v(k);break
  case 'saveSettings':
+ if(local)return
  if(!v('temp')||+v('temp')<0||+v('temp')>2||!(+v('limit')>=256)||(!v('model')&&v('provider')!=='Demo'))throw Error('Check model, temperature and budget.')
  for(let k of ['provider','model','aux','instructions','ban'])p[k]=v(k)
  p.limit=+v('limit');p.temp=+v('temp');p.track=$('track').checked;break
@@ -137,20 +187,17 @@ async function action(cmd){
  let m=prompt(b,p)
  return modal('Next prompt','<small>Includes unsent draft. '+(m.length-1)+' recent messages · ~'+Math.ceil(m.reduce((sum,x)=>sum+x.content.length,0)/3)+' tokens by character estimate</small>'+m.map(x=>'<h3>'+x.role+'</h3><pre>'+esc(x.content)+'</pre>').join(''))}
  case 'switch':s.active=s.chats[i].id;break
- case 'new':return modal('Choose a character',s.cards.map((c,j)=>btn('choose:'+j,portrait(c,false,true)+esc(c.name))).join(''))
+ case 'new':return gallery()
  case 'choose':{
  let c=s.cards[i]
- return modal(esc(c.name),inp('Your name','who',a.persona)+'<h3>Choose greeting</h3>'+(c.greetings.length?c.greetings:['Start without greeting']).map((g,j)=>btn('start:'+i+':'+j,esc(g))).join(''))}
+ return modal(esc(c.name),btn('new',icon('back')+' Characters','plain')+'<details><summary>Character details</summary><pre>'+esc(JSON.stringify(c.fields,null,2))+'</pre></details>'+s.chats.map((story,j)=>story.card===c.id?btn('switch:'+j,'Resume · '+esc(story.title)+' · '+story.messages.length+' messages'):'').join('')+inp('Your name','who',a.persona)+'<h3>Choose greeting</h3>'+(c.greetings.length?c.greetings:['Start without greeting']).map((g,j)=>btn('start:'+i+':'+j,'<span><small>Start story · '+(j+1)+'</small>'+esc(g)+'</span>')).join(''))}
  case 'start':{let b=chat(s.cards[i],Number(cmd.split(':')[2]),v('who')||'Dustin');s.chats.unshift(b);s.active=b.id;break}
- case 'import':
- modal('Import characters','<p>Choose a JSON card, array or characters export. Original records are preserved. Check the mapped fields before importing.</p><input type="file" id="json" accept=".json,application/json"><div id="preview"></div>')
- $('json').onchange=async e=>{
- try{
- imported=parseCards(JSON.parse(await e.target.files[0].text()))
- $('preview').innerHTML=imported.length?btn('commit','Import '+imported.length+' cards','wide primary')+imported.map(c=>'<details><summary>'+esc(c.name)+' · '+c.greetings.length+' greetings</summary><pre>'+esc(JSON.stringify(c.fields,null,2))+'</pre></details>').join(''):'No compatible cards found. No changes made.'
- }catch{$('preview').textContent='Could not read this export.'}}
- return
- case 'commit':s.cards.push(...imported);imported=[];await save();return action('new')
+ case 'import':return importCards()
+ case 'commit':{
+  let prev=s.cards.length
+  s.cards.push(...imported)
+  try{await save()}catch(e){s.cards.length=prev;throw e}
+  imported=[];return gallery()}
  case 'export':{
  let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));link.download='Reverie-backup.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);return}
  case 'message':return modal('Message #'+(i+1),'<small>Changes create a fork and keep the original story.</small>'+btn('branch:'+i,'Branch here')+(a.messages[i].role==='assistant'&&i>0?btn('regen:'+i,'Reroll on new branch'):'')+btn('cut:'+i,'Remove this and later turns')+area('Edit and fork here','edit',a.messages[i].text,7)+btn('edit:'+i,'Save edited branch','wide primary'))
@@ -166,6 +213,7 @@ async function action(cmd){
 }
 document.onclick=async e=>{
  let cmd=e.target.closest('[data-act]')?.dataset.act
+ if(cmd==='send'&&controller)return controller.abort()
  if(!cmd||saving)return
  saving=true
  try{await action(cmd)}
@@ -176,4 +224,5 @@ document.onclick=async e=>{
  else toast(err.message)
  }finally{saving=false}
 }
-sync().catch(e=>toast(e.message))
+dlg.addEventListener('close',()=>{if($('secret'))$('secret').value=''})
+sync().catch(e=>{$('status').hidden=false;$('status').textContent='Could not open workspace. '+e.message})
